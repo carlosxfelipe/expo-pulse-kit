@@ -1,9 +1,17 @@
 // import { NavigationBar } from "expo-navigation-bar";
+import { useFonts } from "expo-font";
 import { Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
-import { AppState, type AppStateStatus } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  AppState,
+  Platform,
+  StyleSheet,
+  View,
+  type AppStateStatus,
+} from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, REQUIRE_AUTH, useAuthSession } from "@/auth";
@@ -11,6 +19,13 @@ import { WebPhoneFrame, WebPhoneInsets } from "@/components/core";
 import { AppThemeProvider, toNavigationTheme, useAppTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
+
+const WEB_FONTS: Parameters<typeof useFonts>[0] =
+  Platform.OS === "web"
+    ? {
+        MaterialDesignIcons: require("@react-native-vector-icons/material-design-icons/fonts/MaterialDesignIcons.ttf"),
+      }
+    : {};
 
 function onAppResumed() {
   // Hook to refresh session or sync data when returning to foreground.
@@ -23,10 +38,19 @@ function onAppPaused() {
 function RootNavigator() {
   const theme = useAppTheme();
   const { isAuthenticated } = useAuthSession();
+  const [hasHydrated, setHasHydrated] = useState(Platform.OS !== "web");
+  const [fontsLoaded, fontsError] = useFonts(WEB_FONTS);
+  const isReady = hasHydrated && (fontsLoaded || Boolean(fontsError));
 
   useEffect(() => {
-    SplashScreen.hideAsync();
+    setHasHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (isReady) {
+      SplashScreen.hideAsync();
+    }
+  }, [isReady]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
@@ -44,6 +68,14 @@ function RootNavigator() {
       subscription.remove();
     };
   }, []);
+
+  if (!isReady) {
+    return (
+      <View style={styles.webLoading}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+      </View>
+    );
+  }
 
   return (
     <ThemeProvider value={toNavigationTheme(theme)}>
@@ -76,3 +108,11 @@ export default function RootLayout() {
     </AuthProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  webLoading: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
