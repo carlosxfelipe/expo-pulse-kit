@@ -36,10 +36,10 @@ function LoginHeader() {
         variant="bodyLarge"
         color="onSurfaceVariant"
         testID={testIds.login.subtitle}
-        accessibilityLabel="Sign in to continue to Expo Route Kit."
+        accessibilityLabel="Sign in to continue to Expo Pulse Kit."
         style={styles.welcomeSubtitle}
       >
-        Sign in to continue to Expo Route Kit.
+        Sign in to continue to Expo Pulse Kit.
       </AppText>
     </View>
   );

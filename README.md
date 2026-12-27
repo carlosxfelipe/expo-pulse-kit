@@ -1,56 +1,173 @@
-# Welcome to your Expo app 👋
+# Expo Pulse Kit
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> **⚠️ THIS PROJECT IS CURRENTLY UNDER DEVELOPMENT.**
 
-## Get started
+Note: The web version would require dedicated adjustments to be treated as a standalone web product. The main focus of this template is mobile (Android and iOS), so the web build is intended only as a quick workaround.
 
-1. Install dependencies
+This project is a starter kit template configured for cross-platform development (iOS, Android, and Web) using Expo.
 
-   ```bash
-   npm install
-   ```
+## How to use this template in a new project
 
-2. Start the app
+1. **Create a new Expo project:**
 
    ```bash
-   npx expo start
+   npx create-expo-app@latest my-app
    ```
 
-In the output, you'll find options to open the app in a
+2. **Install the icon library:**
+   Since the icon component in this template uses the modular `@react-native-vector-icons` library, install the dependency in your new project:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   npx expo install @react-native-vector-icons/material-design-icons
+   ```
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+3. **Set up the folder structure:**
+   - Delete the default `src` folder generated in your new project.
+   - Copy the `src` folder from this template (`expo-pulse-kit`) and paste it into the root of your new project.
 
-## Get a fresh project
+   **Tip:** To do this automatically via terminal without downloading manually, run the following command in the root of your new project:
 
-When you're ready, run:
+   ```bash
+   rm -rf src && npx --yes degit carlosxfelipe/expo-pulse-kit/src src --force
+   ```
+
+## How to run the project
+
+To start the project, run:
 
 ```bash
-npm run reset-project
+npm run android
+npm run ios
+npm run web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Tab Bar Customization (Native Tabs vs JS Tabs)
 
-### Other setup steps
+This template includes native tab bars on mobile by default (`IosNativeTabs` with liquid glass on iOS and `AndroidNativeTabs` with Material 3 on Android), while Web uses the traditional Expo Router `Tabs` (`expo-router/js-tabs`) fallback.
+If you prefer not to use native tabs on iOS or Android and want the JS `Tabs` fallback instead, open `src/app/(tabs)/_layout.tsx` and remove the corresponding platform block:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```tsx
+if (Platform.OS === "ios") {
+  return <IosNativeTabs colors={colors} tabs={TABS} />;
+}
 
-## Learn more
+if (Platform.OS === "android") {
+  return <AndroidNativeTabs colors={colors} tabs={TABS} />;
+}
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Tab definitions (`TABS` in `src/app/(tabs)/_layout.tsx`) are shared across `IosNativeTabs`, `AndroidNativeTabs`, and `Tabs`.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Foldable Support (iPhone Duo)
 
-## Join the community
+Initial support for **iPhone Duo** has been added by applying horizontal safe area insets (`insets.left` and `insets.right`) across scrollable screens so content stays clear of side cutouts.
 
-Join our community of developers creating universal apps.
+For the best experience on **iPhone Duo**, keep **`IosNativeTabs`** enabled on iOS (the default behavior in `src/app/(tabs)/_layout.tsx`), as the native tab bar automatically adapts to the device's layout.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Android 3-Button Navigation Support
+
+By default, this template does not bundle `expo-navigation-bar` because not every project targets Android's classic 3-button navigation bar. If you want the 3-button navigation bar icons and background to adapt cleanly to the app's Light/Dark theme, follow these steps:
+
+1. **Install `expo-navigation-bar`:**
+
+   ```bash
+   npx expo install expo-navigation-bar
+   ```
+
+2. **Add the config plugin in `app.json`:**
+   Add `"expo-navigation-bar"` with `"enforceContrast": false` to the `expo.plugins` array so Android does not force a default contrast scrim over the navigation bar:
+
+   ```json
+   [
+     "expo-navigation-bar",
+     {
+       "enforceContrast": false
+     }
+   ]
+   ```
+
+3. **Render `NavigationBar` in `src/app/_layout.tsx`:**
+   Import `NavigationBar` from `expo-navigation-bar` and render it inside `RootNavigator` alongside `StatusBar` so its button style follows the active theme:
+
+   ```tsx
+   import { NavigationBar } from "expo-navigation-bar";
+   ```
+
+   ```tsx
+   <StatusBar style={theme.isDark ? "light" : "dark"} />
+   <NavigationBar style={theme.isDark ? "light" : "dark"} />
+   ```
+
+4. **Rebuild the native Android app:**
+   Since the `app.json` plugin updates native Android configuration, trigger a new native Android build for the `enforceContrast` setting to take effect.
+
+## Authentication Flow
+
+Route protection is handled with `Stack.Protected` in `src/app/_layout.tsx` and controlled by the `REQUIRE_AUTH` flag in `src/auth/auth-session.tsx`:
+
+```ts
+// Set to false to disable the login flow and start directly on the main tabs.
+export const REQUIRE_AUTH = true;
+```
+
+- `REQUIRE_AUTH = true` (default) — starts on `/login` (`src/app/login.tsx`) and redirects to the main tabs after signing in.
+- `REQUIRE_AUTH = false` — skips the login screen and opens directly on the main tabs (`Home`, `Explore`, `Profile`).
+
+## Themes (Light / Dark)
+
+The template supports **Light**, **Dark**, and **System** appearance modes (`ThemeMode`) using the color palette defined in `src/theme/blood-theme.ts`.
+
+**Where to customize:**
+
+- **Colors:** edit `lightColors`, `darkColors`, and `BLOOD_SIM_COLORS` in `src/theme/blood-theme.ts`.
+- **Default appearance mode in code:** update `useState<ThemeMode>("system")` in `src/theme/theme-mode.tsx` (`"light"`, `"dark"`, or `"system"`).
+- **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) on the **Profile** screen, or call `setThemeMode` from `useThemeMode()`.
+
+## Core Components & Screens
+
+- **Screens (`src/app/`):** `login.tsx`, `(tabs)/(home)/` (Home), `(tabs)/explore/` (interactive component showcase), and `(tabs)/profile/` (Profile).
+- **Platform Headers (`src/layouts/native-stack-options.ts`):** `(home)` and `explore` use `useTabStackScreenOptions()` — on iOS, a native `<Stack>` header (`headerLargeTitleEnabled`, `headerTransparent`, Liquid Glass / soft scroll-edge blur) with `contentInsetAdjustmentBehavior="automatic"` on scrollable views, and on Android and Web, a standard `<Stack>` header; `profile` uses a headerless `<Stack>` (`headerShown: false`).
+- **Core UI (`src/components/core/`):** `BloodAnimation`, `AppButton`, `AppText`, `AppTextField`, `AppSwitch`, `AppIcon`, and `KeyboardAvoidingScrollView`.
+
+## E2E Testing with Maestro
+
+All screens, tabs (`IosNativeTabs` on iOS, `AndroidNativeTabs` on Android, and `Tabs` on Web), inputs, buttons, and switches are already wired for **Maestro** automated testing (ready to run once you add your `.maestro/` flow files):
+
+- **Centralized registry:** `testIds` in `src/constants/test-ids.ts` (e.g., `testIds.login.emailInput`, `testIds.tabs.explore`, `testIds.profile.signOutButton`).
+- **Cross-platform helpers:** `testProps`, `leafTestProps`, and `viewTestProps` in `src/constants/test-ids.ts` handle `collapsable={false}` (preventing Android view flattening) and iOS accessibility separation (so nested controls like `AppSwitch` inside preference rows remain independently targetable).
+
+## Web Support
+
+Since targeting the web is not the primary focus of most React Native projects, this template prioritizes mobile (iOS and Android). Even so, a few targeted adjustments are included to keep the React Native Web experience smooth:
+
+- **Autofill handling (`src/components/core/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
+- **Hover & cursor states (`AppButton`):** adds subtle hover feedback and appropriate pointer/disabled cursors on desktop browsers.
+- **JS Tabs fallback (`src/app/(tabs)/_layout.tsx`):** renders the standard Expo Router `Tabs` layout on Web (and on mobile if you disable the native tab bars).
+
+## Recommended scripts
+
+Add the following scripts to the `package.json` of your new project:
+
+```json
+"scripts": {
+  "start": "expo start",
+  "reset-project": "node ./scripts/reset-project.js",
+  "android": "expo start --android",
+  "android:native": "expo run:android",
+  "ios": "expo start --ios",
+  "ios:native": "expo run:ios",
+  "web": "expo start --web",
+  "lint": "expo lint",
+  "build:android": "npx expo prebuild --platform android && cd android && ./gradlew assembleRelease && cd .. && mkdir -p apk && cp android/app/build/outputs/apk/release/app-release.apk \"apk/$npm_package_name-v$npm_package_version.apk\""
+}
+```
+
+- **`android` / `ios`** — starts the Expo server targeting the platform without recompiling (ideal for Expo Go).
+- **`android:native` / `ios:native`** — builds and runs the app natively (`expo run`).
+- **`build:android`** — builds the release APK and copies it to the `apk/` folder with the name and version from `package.json`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+Copyright (c) 2026 **Carlos Felipe Araújo**.
