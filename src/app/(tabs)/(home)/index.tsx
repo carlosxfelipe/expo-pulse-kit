@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { Animated, Platform, ScrollView, StyleSheet, View } from "react-native";
 import {
-  Animated,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import { AppButton, AppText } from "@/components/core";
 import { testIds, viewTestProps } from "@/constants/test-ids";
@@ -20,7 +16,7 @@ function clamp(value: number, min: number, max: number) {
 export default function HomeScreen() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSafeAreaFrame();
   const isIos = Platform.OS === "ios";
   const [taps, setTaps] = useState(0);
 

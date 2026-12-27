@@ -7,6 +7,7 @@ import { AppState, type AppStateStatus } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, REQUIRE_AUTH, useAuthSession } from "@/auth";
+import { WebPhoneFrame, WebPhoneInsets } from "@/components/core";
 import { AppThemeProvider, toNavigationTheme, useAppTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -62,12 +63,16 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <AuthProvider>
-        <AppThemeProvider>
-          <RootNavigator />
-        </AppThemeProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+    <AuthProvider>
+      <AppThemeProvider>
+        <WebPhoneFrame>
+          <SafeAreaProvider>
+            <WebPhoneInsets>
+              <RootNavigator />
+            </WebPhoneInsets>
+          </SafeAreaProvider>
+        </WebPhoneFrame>
+      </AppThemeProvider>
+    </AuthProvider>
   );
 }
