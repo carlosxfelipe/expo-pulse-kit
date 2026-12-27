@@ -4,6 +4,11 @@ import {
 } from "expo-router/html";
 import type { PropsWithChildren } from "react";
 
+import {
+  AUTOFILL_CSS,
+  WEB_AUTOFILL_STYLE_ID,
+} from "@/components/core/web-autofill";
+
 const PHONE_FRAME_CSS = `
 :root { --inset-top: 59; --inset-bottom: 34; color-scheme: light dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -46,6 +51,10 @@ export default function Root({ children }: PropsWithChildren) {
         <style
           id="blood-phone-frame"
           dangerouslySetInnerHTML={{ __html: PHONE_FRAME_CSS }}
+        />
+        <style
+          id={WEB_AUTOFILL_STYLE_ID}
+          dangerouslySetInnerHTML={{ __html: AUTOFILL_CSS }}
         />
         {headNodes}
       </head>

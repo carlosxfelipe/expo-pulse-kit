@@ -28,6 +28,7 @@ import {
   ensureWebAutofillStyle,
   getWebInputProps,
   useWebAutofillDetection,
+  webDataAttr,
 } from "./web-autofill";
 
 export interface AppTextFieldProps {
@@ -101,8 +102,19 @@ export function AppTextField({
     setIsObscured(obscureText);
   }, [obscureText]);
 
+  const prevValueRef = useRef(value);
+
   useEffect(() => {
-    if (value === "" && isAutofilled) {
+    const prevValue = prevValueRef.current;
+    prevValueRef.current = value;
+
+    // Only clear autofill state when a non-empty controlled value is cleared to "".
+    if (
+      prevValue !== undefined &&
+      prevValue !== "" &&
+      value === "" &&
+      isAutofilled
+    ) {
       setIsAutofilled(false);
     }
   }, [value, isAutofilled]);
@@ -195,6 +207,7 @@ export function AppTextField({
     >
       <View
         {...viewTestProps(testID ? `${testID}_container` : undefined)}
+        {...webDataAttr({ appField: "true" })}
         style={[
           styles.inputContainer,
           {
@@ -208,6 +221,7 @@ export function AppTextField({
       >
         <Animated.View
           pointerEvents="none"
+          {...webDataAttr({ appLabel: "true" })}
           style={[
             styles.floatingLabelWrapper,
             {
@@ -217,6 +231,7 @@ export function AppTextField({
           ]}
         >
           <Animated.View
+            {...webDataAttr({ appCutout: "true" })}
             style={[
               styles.borderCutout,
               {
@@ -227,6 +242,7 @@ export function AppTextField({
           />
           <Animated.Text
             numberOfLines={1}
+            {...webDataAttr({ appLabelText: "true" })}
             style={[
               styles.floatingLabelText,
               {
