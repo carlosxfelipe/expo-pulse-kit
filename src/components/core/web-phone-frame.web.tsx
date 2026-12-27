@@ -16,12 +16,7 @@ const DESKTOP_PHONE_INSETS: EdgeInsets = {
 };
 
 function useIsCompactViewport(): boolean {
-  const [compact, setCompact] = useState(() => {
-    if (typeof window === "undefined" || !window.matchMedia) {
-      return false;
-    }
-    return window.matchMedia("(max-width: 500px)").matches;
-  });
+  const [compact, setCompact] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) {

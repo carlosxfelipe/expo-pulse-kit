@@ -33,11 +33,18 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function AppThemeProvider({ children }: { children: ReactNode }) {
   const systemColorScheme = useColorScheme();
   const [themeMode, setThemeMode] = useState<ThemeMode>("system");
+  // Defer system color scheme on web until after hydration so SSR and initial client HTML match.
+  const [hasHydrated, setHasHydrated] = useState(Platform.OS !== "web");
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
 
   const value = useMemo<ThemeContextValue>(() => {
+    const effectiveSystemScheme = hasHydrated ? systemColorScheme : "light";
     const resolvedScheme: "light" | "dark" =
       themeMode === "system"
-        ? systemColorScheme === "dark"
+        ? effectiveSystemScheme === "dark"
           ? "dark"
           : "light"
         : themeMode;
@@ -51,7 +58,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
       isDark,
       theme,
     };
-  }, [systemColorScheme, themeMode]);
+  }, [hasHydrated, systemColorScheme, themeMode]);
 
   useEffect(() => {
     if (Platform.OS !== "web") {
