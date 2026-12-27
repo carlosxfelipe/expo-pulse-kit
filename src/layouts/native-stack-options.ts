@@ -8,8 +8,8 @@ import { useAppTheme } from "@/theme";
 type StackScreenOptions = ComponentProps<typeof Stack>["screenOptions"];
 
 /**
- * Shared Stack screenOptions for tab sub-stacks:
- * native large-title translucent header on iOS, hidden on Android/Web (which render AppHeader).
+ * Shared Stack screenOptions for tab sub-stacks with a native/Stack header:
+ * large-title translucent header on iOS and standard header on Android/Web.
  */
 export function useTabStackScreenOptions(): StackScreenOptions {
   const { colors, isDark } = useAppTheme();
@@ -18,7 +18,11 @@ export function useTabStackScreenOptions(): StackScreenOptions {
 
   if (!isIos) {
     return {
-      headerShown: false,
+      headerShown: true,
+      headerShadowVisible: false,
+      headerStyle: { backgroundColor: colors.surface },
+      headerTintColor: colors.onSurface,
+      headerTitleStyle: { color: colors.onSurface },
       contentStyle: { backgroundColor: colors.surface },
     };
   }

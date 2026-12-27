@@ -10,7 +10,6 @@ import {
   AppText,
   AppTextField,
   KeyboardAvoidingScrollView,
-  useSnackbar,
 } from "@/components/core";
 import { testIds, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme } from "@/theme";
@@ -49,7 +48,6 @@ function LoginHeader() {
 export default function LoginScreen() {
   const { colors } = useAppTheme();
   const { signIn } = useAuthSession();
-  const { showSnackbar } = useSnackbar();
   const navigation = useNavigation();
 
   const [email, setEmail] = useState("");
@@ -176,7 +174,17 @@ export default function LoginScreen() {
             label="Create account"
             variant="text"
             fullWidth
-            onPress={() => showSnackbar("Create account flow not configured")}
+            onPress={() => {
+              const title = "Create account";
+              const message = "Create account flow is not configured.";
+              if (Platform.OS === "web") {
+                if (typeof window !== "undefined") {
+                  window.alert(`${title}\n${message}`);
+                }
+                return;
+              }
+              Alert.alert(title, message);
+            }}
             testID={testIds.login.createAccountButton}
           />
         </View>

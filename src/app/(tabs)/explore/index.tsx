@@ -1,77 +1,24 @@
+import { useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
-  AppAvatar,
-  AppBannerCard,
-  AppBottomSheet,
   AppButton,
-  AppEmptyState,
-  AppHeader,
-  AppListCard,
-  AppSearchHeader,
-  AppSegmentedSwitcher,
   AppSwitch,
   AppText,
   AppTextField,
+  BloodAnimation,
   KeyboardAvoidingScrollView,
-  type SegmentedSwitcherOption,
-  useSnackbar,
 } from "@/components/core";
 import { testIds, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme } from "@/theme";
-
-const VIEW_OPTIONS: readonly SegmentedSwitcherOption<
-  "Day" | "Week" | "Month"
->[] = [
-  { value: "Day", label: "Day", icon: "calendar-today-outline" },
-  { value: "Week", label: "Week", icon: "view-week-outline" },
-  { value: "Month", label: "Month", icon: "calendar-month-outline" },
-];
-
-const LAYOUT_OPTIONS: readonly SegmentedSwitcherOption<"List" | "Grid">[] = [
-  { value: "List", label: "List", icon: "view-list-outline" },
-  { value: "Grid", label: "Grid", icon: "view-grid-outline" },
-];
 
 function SectionTitle({ title }: { title: string }) {
   return (
     <AppText variant="titleMedium" style={styles.sectionTitle}>
       {title}
     </AppText>
-  );
-}
-
-function ExploreSearchSection() {
-  const { colors } = useAppTheme();
-  const [searchQuery, setSearchQuery] = useState("");
-
-  return (
-    <>
-      <SectionTitle title="AppSearchHeader" />
-      <View
-        style={[styles.searchContainer, { borderColor: colors.outlineVariant }]}
-      >
-        <AppSearchHeader
-          value={searchQuery}
-          hintText="Try searching..."
-          onChanged={setSearchQuery}
-          testID={testIds.explore.searchHeader}
-        />
-      </View>
-      {searchQuery.length > 0 ? (
-        <AppText
-          variant="bodySmall"
-          color="onSurfaceVariant"
-          testID={testIds.explore.searchQueryText}
-          accessibilityLabel={`Query: "${searchQuery}"`}
-          style={styles.helperText}
-        >
-          {`Query: "${searchQuery}"`}
-        </AppText>
-      ) : null}
-    </>
   );
 }
 
@@ -107,17 +54,12 @@ function ExploreTextFieldSection() {
 
 export default function ExploreScreen() {
   const { colors } = useAppTheme();
-  const { showSnackbar } = useSnackbar();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const isIos = Platform.OS === "ios";
 
   const [isLoading, setIsLoading] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [sheetVisible, setSheetVisible] = useState(false);
-  const [selectedView, setSelectedView] = useState<"Day" | "Week" | "Month">(
-    "Day",
-  );
-  const [selectedLayout, setSelectedLayout] = useState<"List" | "Grid">("List");
 
   const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -142,9 +84,6 @@ export default function ExploreScreen() {
       {...viewTestProps(testIds.explore.screen)}
       style={[styles.screen, { backgroundColor: colors.surface }]}
     >
-      {isIos ? null : (
-        <AppHeader title="Explore" testID={testIds.explore.header} />
-      )}
       <KeyboardAvoidingScrollView
         {...viewTestProps(testIds.explore.scroll)}
         contentInsetAdjustmentBehavior={isIos ? "automatic" : undefined}
@@ -158,6 +97,16 @@ export default function ExploreScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        <SectionTitle title="Blood Simulation" />
+        <BloodAnimation
+          active={isFocused}
+          testID={testIds.explore.bloodSim}
+          chamberTestID={testIds.explore.bloodChamber}
+          pulseButtonTestID={testIds.explore.bloodPulseButton}
+          toggleButtonTestID={testIds.explore.bloodToggleButton}
+        />
+
+        <View style={styles.sectionGap} />
         <SectionTitle title="AppButton Variants" />
         <View style={styles.wrapRow}>
           <AppButton
@@ -225,159 +174,36 @@ export default function ExploreScreen() {
         />
 
         <View style={styles.sectionGap} />
-        <ExploreSearchSection />
-
-        <View style={styles.sectionGap} />
-        <SectionTitle title="AppListCard" />
-        <AppListCard
-          icon="palette-outline"
-          title="Theme & Appearance"
-          subtitle="Default card with icon and chevron"
-          onPress={() => showSnackbar("AppListCard tapped")}
-          testID={testIds.explore.themeCard}
-        />
-        <AppListCard
-          icon="bell-ring-outline"
-          title="Push Notifications"
-          subtitle="Custom trailing widget"
-          showChevron={false}
-          testID={testIds.explore.notificationsCard}
-          trailing={
-            <AppSwitch
-              value={notificationsEnabled}
-              onValueChange={setNotificationsEnabled}
-              testID={testIds.explore.notificationsSwitch}
-              accessibilityLabel="Push Notifications"
-            />
-          }
+        <SectionTitle title="AppSwitch" />
+        <Pressable
           onPress={() => setNotificationsEnabled((prev) => !prev)}
-        />
-
-        <View style={styles.sectionGap} />
-        <SectionTitle title="AppBannerCard" />
-        <AppBannerCard
-          icon="creation-outline"
-          title="Featured Banner"
-          description="Supports custom icon, colors, tap handler and an optional footer action."
-          backgroundColor={colors.secondaryContainer}
-          foregroundColor={colors.onSecondaryContainer}
-          testID={testIds.explore.featuredBanner}
-          footer={
-            <AppButton
-              label="Learn more"
-              variant="outlined"
-              rightIcon="arrow-right"
-              onPress={() => showSnackbar("AppBannerCard action")}
-              testID={testIds.explore.bannerActionButton}
-            />
-          }
-        />
-
-        <View style={styles.sectionGap} />
-        <SectionTitle title="AppEmptyState" />
-        <AppEmptyState
-          icon="inbox-outline"
-          title="No items yet"
-          description="Use AppEmptyState for empty lists, search results, or offline views."
-          actionLabel="Create item"
-          actionIcon="plus"
-          onActionPress={() => showSnackbar("AppEmptyState action")}
-          testID={testIds.explore.emptyState}
-          actionTestID={testIds.explore.emptyStateActionButton}
-        />
+          style={[
+            styles.switchRow,
+            {
+              backgroundColor: colors.surfaceContainerLow,
+              borderColor: colors.outlineVariant,
+            },
+          ]}
+        >
+          <View style={styles.switchCopy}>
+            <AppText variant="bodyLarge" weight="medium">
+              Push Notifications
+            </AppText>
+            <AppText variant="bodySmall" color="onSurfaceVariant">
+              {notificationsEnabled ? "Enabled" : "Disabled"}
+            </AppText>
+          </View>
+          <AppSwitch
+            value={notificationsEnabled}
+            onValueChange={setNotificationsEnabled}
+            testID={testIds.explore.notificationsSwitch}
+            accessibilityLabel="Push Notifications"
+          />
+        </Pressable>
 
         <View style={styles.sectionGap} />
         <ExploreTextFieldSection />
-
-        <View style={styles.sectionGap} />
-        <SectionTitle title="AppBottomSheet" />
-        <AppButton
-          label="Open bottom sheet"
-          leftIcon="tray-arrow-up"
-          variant="outlined"
-          fullWidth
-          onPress={() => setSheetVisible(true)}
-          testID={testIds.explore.openBottomSheetButton}
-        />
-
-        <View style={styles.sectionGap} />
-        <SectionTitle title="AppAvatar" />
-        <View style={styles.avatarRow}>
-          <AppAvatar
-            name="Carlos Araujo"
-            radius={24}
-            showOnlineBadge
-            testID={testIds.explore.carlosAvatar}
-          />
-          <AppAvatar
-            name="Ada Lovelace"
-            radius={24}
-            testID={testIds.explore.adaAvatar}
-          />
-          <AppAvatar
-            radius={20}
-            showOnlineBadge
-            testID={testIds.explore.anonymousAvatar}
-          />
-        </View>
-
-        <View style={styles.sectionGap} />
-        <SectionTitle title="AppSegmentedSwitcher" />
-        <AppSegmentedSwitcher
-          options={VIEW_OPTIONS}
-          selected={selectedView}
-          onChanged={setSelectedView}
-          testID={testIds.explore.viewSwitcher}
-        />
-        <AppText
-          variant="bodySmall"
-          color="onSurfaceVariant"
-          testID={testIds.explore.selectedViewText}
-          accessibilityLabel={`Selected view: ${selectedView}`}
-          style={styles.helperText}
-        >
-          {`Selected view: ${selectedView}`}
-        </AppText>
-
-        <View style={styles.itemGap16} />
-        <AppSegmentedSwitcher
-          options={LAYOUT_OPTIONS}
-          selected={selectedLayout}
-          onChanged={setSelectedLayout}
-          testID={testIds.explore.layoutSwitcher}
-        />
-        <AppText
-          variant="bodySmall"
-          color="onSurfaceVariant"
-          testID={testIds.explore.selectedLayoutText}
-          accessibilityLabel={`Selected layout: ${selectedLayout}`}
-          style={styles.helperText}
-        >
-          {`Selected layout: ${selectedLayout}`}
-        </AppText>
       </KeyboardAvoidingScrollView>
-
-      <AppBottomSheet
-        visible={sheetVisible}
-        onClose={() => setSheetVisible(false)}
-        title="Quick Actions"
-        testID={testIds.explore.quickActionsSheet}
-      >
-        <AppListCard
-          icon="share-variant-outline"
-          title="Share link"
-          subtitle="Copy route URL to clipboard"
-          onPress={() => setSheetVisible(false)}
-          testID={testIds.explore.sheetShareCard}
-        />
-        <AppListCard
-          icon="bookmark-outline"
-          title="Save preset"
-          subtitle="Store current configuration"
-          onPress={() => setSheetVisible(false)}
-          testID={testIds.explore.sheetBookmarkCard}
-        />
-      </AppBottomSheet>
     </View>
   );
 }
@@ -399,25 +225,23 @@ const styles = StyleSheet.create({
   itemGap12: {
     height: 12,
   },
-  itemGap16: {
-    height: 16,
-  },
   wrapRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 12,
   },
-  searchContainer: {
-    borderWidth: 1,
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  helperText: {
-    marginTop: 8,
-  },
-  avatarRow: {
+  switchRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 14,
+    borderWidth: 1,
     gap: 12,
+  },
+  switchCopy: {
+    flex: 1,
+    gap: 2,
   },
 });

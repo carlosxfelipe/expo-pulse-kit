@@ -9,9 +9,8 @@ import {
 } from "react";
 import { Appearance, Platform, useColorScheme } from "react-native";
 
-import { CustomBlueTheme } from "./custom-blue-theme";
-import { DeepPurpleTheme } from "./deep-purple-theme";
-import type { AppThemeData, AppThemePair, AppThemePreset } from "./theme-types";
+import { BloodTheme } from "./blood-theme";
+import type { AppThemeData } from "./theme-types";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -21,24 +20,9 @@ export const THEME_MODE_LABELS: Record<ThemeMode, string> = {
   system: "System",
 };
 
-export const THEME_PRESET_LABELS: Record<AppThemePreset, string> = {
-  deep_purple: "Deep Purple",
-  custom_blue: "Custom Blue",
-};
-
-// Swap the default active theme preset here ('deep_purple' | 'custom_blue').
-export const DEFAULT_THEME_PRESET: AppThemePreset = "custom_blue";
-
-const THEME_PRESETS: Record<AppThemePreset, AppThemePair> = {
-  deep_purple: DeepPurpleTheme,
-  custom_blue: CustomBlueTheme,
-};
-
 interface ThemeContextValue {
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
-  themePreset: AppThemePreset;
-  setThemePreset: (preset: AppThemePreset) => void;
   resolvedScheme: "light" | "dark";
   isDark: boolean;
   theme: AppThemeData;
@@ -46,16 +30,9 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export function AppThemeProvider({
-  children,
-  initialPreset = DEFAULT_THEME_PRESET,
-}: {
-  children: ReactNode;
-  initialPreset?: AppThemePreset;
-}) {
+export function AppThemeProvider({ children }: { children: ReactNode }) {
   const systemColorScheme = useColorScheme();
   const [themeMode, setThemeMode] = useState<ThemeMode>("system");
-  const [themePreset, setThemePreset] = useState<AppThemePreset>(initialPreset);
 
   const value = useMemo<ThemeContextValue>(() => {
     const resolvedScheme: "light" | "dark" =
@@ -65,19 +42,16 @@ export function AppThemeProvider({
           : "light"
         : themeMode;
     const isDark = resolvedScheme === "dark";
-    const pair = THEME_PRESETS[themePreset];
-    const theme = isDark ? pair.dark : pair.light;
+    const theme = isDark ? BloodTheme.dark : BloodTheme.light;
 
     return {
       themeMode,
       setThemeMode,
-      themePreset,
-      setThemePreset,
       resolvedScheme,
       isDark,
       theme,
     };
-  }, [systemColorScheme, themeMode, themePreset]);
+  }, [systemColorScheme, themeMode]);
 
   useEffect(() => {
     if (Platform.OS !== "web") {
@@ -101,8 +75,6 @@ export function useThemeMode() {
   return {
     themeMode: context.themeMode,
     setThemeMode: context.setThemeMode,
-    themePreset: context.themePreset,
-    setThemePreset: context.setThemePreset,
     resolvedScheme: context.resolvedScheme,
     isDark: context.isDark,
   };

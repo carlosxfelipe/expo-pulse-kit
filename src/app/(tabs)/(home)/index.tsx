@@ -1,125 +1,117 @@
-import { Stack, useRouter } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import {
-  AppBannerCard,
-  AppHeader,
-  type AppIconName,
-  AppListCard,
-  AppText,
-  useSnackbar,
-} from "@/components/core";
+import { AppButton, AppText } from "@/components/core";
 import { testIds, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme } from "@/theme";
 
-interface ShortcutItem {
-  icon: AppIconName;
-  title: string;
-  subtitle: string;
-  route: "/explore" | "/profile";
-  testID: string;
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
 }
-
-const GITHUB_REPO_URL = "https://github.com/carlosxfelipe/expo-route-kit";
-
-const SHORTCUTS: readonly ShortcutItem[] = [
-  {
-    icon: "compass-outline",
-    title: "Explore",
-    subtitle: "Browse features and sections",
-    route: "/explore",
-    testID: testIds.home.exploreCard,
-  },
-  {
-    icon: "account-outline",
-    title: "Profile",
-    subtitle: "Account and preferences",
-    route: "/profile",
-    testID: testIds.home.profileCard,
-  },
-];
 
 export default function HomeScreen() {
   const { colors } = useAppTheme();
-  const { showSnackbar } = useSnackbar();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const isIos = Platform.OS === "ios";
+  const [taps, setTaps] = useState(0);
+
+  const beatScale = useRef(new Animated.Value(1)).current;
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    beatScale.setValue(1.18);
+    Animated.spring(beatScale, {
+      toValue: 1,
+      friction: 4,
+      tension: 180,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [beatScale, taps]);
+
+  const compact = height < 600;
+  const availH = height - insets.top - insets.bottom - 280;
+  const byH = clamp(availH * 0.68, 40, 168);
+  const byW = clamp((width - 48) * 0.5, 40, 168);
+  const counterSize = Math.min(byH, byW);
+  const counterLineHeight = counterSize * 1.05;
 
   return (
     <View
       {...viewTestProps(testIds.home.screen)}
       style={[styles.screen, { backgroundColor: colors.surface }]}
     >
-      {isIos ? (
-        <Stack.Toolbar placement="right">
-          <Stack.Toolbar.Button
-            icon="bell"
-            accessibilityLabel="Notifications"
-            onPress={() => showSnackbar("3 new notifications")}
-          >
-            <Stack.Toolbar.Badge>3</Stack.Toolbar.Badge>
-          </Stack.Toolbar.Button>
-        </Stack.Toolbar>
-      ) : (
-        <AppHeader
-          title="Home"
-          rightIcon="bell-outline"
-          rightIconTooltip="Notifications"
-          rightIconBadgeCount={3}
-          onRightIconPress={() => showSnackbar("3 new notifications")}
-          testID={testIds.home.header}
-          rightIconTestID={testIds.home.notificationsButton}
-        />
-      )}
       <ScrollView
         {...viewTestProps(testIds.home.scroll)}
         contentInsetAdjustmentBehavior={isIos ? "automatic" : undefined}
         contentContainerStyle={[
           styles.content,
           {
+            paddingTop: compact ? 12 : 20,
             paddingLeft: 16 + insets.left,
             paddingRight: 16 + insets.right,
-            paddingBottom: isIos ? 24 : 24 + insets.bottom,
+            paddingBottom: isIos ? 28 : 28 + insets.bottom,
+            gap: compact ? 6 : 10,
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <AppBannerCard
-          title="Welcome to Expo Route Kit"
-          description="Starter template configured with expo-router and a persistent bottom navigation shell."
-          testID={testIds.home.welcomeBanner}
-        />
+        <View style={styles.counterWrap}>
+          <Animated.Text
+            testID={testIds.home.counterText}
+            accessibilityLabel={String(taps)}
+            style={[
+              styles.counterText,
+              {
+                color: colors.onSurface,
+                fontSize: counterSize,
+                lineHeight: counterLineHeight,
+                transform: [{ scale: beatScale }],
+              },
+            ]}
+          >
+            {String(taps)}
+          </Animated.Text>
+        </View>
 
-        <AppText variant="titleMedium" style={styles.sectionTitle}>
-          Quick Navigation
+        <AppText
+          variant="headlineMedium"
+          style={compact ? styles.titleCompact : styles.title}
+          testID={testIds.home.title}
+        >
+          Your app, in Expo
         </AppText>
-        {SHORTCUTS.map((item) => (
-          <AppListCard
-            key={item.route}
-            icon={item.icon}
-            title={item.title}
-            subtitle={item.subtitle}
-            onPress={() => router.navigate(item.route)}
-            testID={item.testID}
-          />
-        ))}
 
-        <AppText variant="titleMedium" style={styles.sectionTitle}>
-          Resources
+        <AppText
+          variant="bodyLarge"
+          color="onSurfaceVariant"
+          style={[styles.subtitle, compact && styles.subtitleCompact]}
+          testID={testIds.home.subtitle}
+        >
+          Edit src/app/(tabs)/(home)/index.tsx and save. The screen follows and
+          the count stays.
         </AppText>
-        <AppListCard
-          icon="github"
-          title="GitHub Repository"
-          subtitle="carlosxfelipe/expo-route-kit"
-          onPress={() => {
-            void WebBrowser.openBrowserAsync(GITHUB_REPO_URL).catch(() => {
-              showSnackbar("Could not open GitHub repository");
-            });
-          }}
-          testID={testIds.home.githubCard}
+
+        <AppButton
+          label="Tap"
+          fullWidth
+          height={52}
+          borderRadius={16}
+          onPress={() => setTaps((prev) => prev + 1)}
+          testID={testIds.home.tapButton}
         />
       </ScrollView>
     </View>
@@ -132,10 +124,38 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-    paddingBottom: 24,
+    paddingBottom: 28,
   },
-  sectionTitle: {
-    marginTop: 20,
-    marginBottom: 8,
+  counterWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+  },
+  counterText: {
+    fontWeight: "700",
+    letterSpacing: -4,
+    fontVariant: ["tabular-nums"],
+  },
+  title: {
+    fontSize: 30,
+    lineHeight: 36,
+    fontWeight: "700",
+    letterSpacing: -0.6,
+  },
+  titleCompact: {
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: "700",
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    fontSize: 17,
+    lineHeight: 24,
+    marginBottom: 14,
+  },
+  subtitleCompact: {
+    fontSize: 15,
+    lineHeight: 20,
+    marginBottom: 6,
   },
 });

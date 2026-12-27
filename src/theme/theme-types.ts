@@ -1,8 +1,6 @@
 import type { Theme as NavigationTheme } from "expo-router";
 import { Platform, type TextStyle } from "react-native";
 
-export type AppThemePreset = "deep_purple" | "custom_blue";
-
 export interface AppColorScheme {
   primary: string;
   onPrimary: string;

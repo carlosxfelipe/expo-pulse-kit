@@ -1,136 +1,226 @@
 import { useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuthSession } from "@/auth";
+import { AppButton, AppIcon, AppSwitch, AppText } from "@/components/core";
 import {
-  AppAvatar,
-  AppBottomSheet,
-  AppButton,
-  AppHeader,
-  AppListCard,
-  AppSwitch,
-  AppText,
-  ThemePresetSwitcher,
-  ThemeSwitcher,
-  useSnackbar,
-} from "@/components/core";
-import { testIds, viewTestProps } from "@/constants/test-ids";
+  leafTestProps,
+  testIds,
+  testProps,
+  viewTestProps,
+} from "@/constants/test-ids";
 import {
   THEME_MODE_LABELS,
-  THEME_PRESET_LABELS,
+  type ThemeMode,
   useAppTheme,
   useThemeMode,
 } from "@/theme";
 
+const THEME_MODES: readonly { mode: ThemeMode; testID: string }[] = [
+  { mode: "light", testID: testIds.profile.themeLightButton },
+  { mode: "dark", testID: testIds.profile.themeDarkButton },
+  { mode: "system", testID: testIds.profile.themeSystemButton },
+];
+
+function ProfileStat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.statItem}>
+      <AppText variant="titleLarge" weight="semiBold" style={styles.statValue}>
+        {value}
+      </AppText>
+      <AppText variant="bodySmall" color="onSurfaceVariant">
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
-  const { colors } = useAppTheme();
-  const { themeMode, themePreset } = useThemeMode();
+  const { colors, isDark } = useAppTheme();
+  const { themeMode, setThemeMode } = useThemeMode();
   const { signOut } = useAuthSession();
-  const { showSnackbar } = useSnackbar();
   const insets = useSafeAreaInsets();
   const isIos = Platform.OS === "ios";
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [appearanceSheetVisible, setAppearanceSheetVisible] = useState(false);
-  const [signOutSheetVisible, setSignOutSheetVisible] = useState(false);
+
+  const appearanceLabel =
+    themeMode === "system"
+      ? isDark
+        ? "System (Dark)"
+        : "System (Light)"
+      : THEME_MODE_LABELS[themeMode];
+
+  const handleSignOut = () => {
+    if (Platform.OS === "web") {
+      if (
+        typeof window !== "undefined" &&
+        window.confirm("Are you sure you want to sign out of your account?")
+      ) {
+        signOut();
+      }
+      return;
+    }
+
+    Alert.alert(
+      "Sign out",
+      "Are you sure you want to sign out of your account?",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Sign out", style: "destructive", onPress: signOut },
+      ],
+    );
+  };
 
   return (
     <View
       {...viewTestProps(testIds.profile.screen)}
       style={[styles.screen, { backgroundColor: colors.surface }]}
     >
-      {isIos ? null : (
-        <AppHeader title="Profile" testID={testIds.profile.header} />
-      )}
-
       <ScrollView
         {...viewTestProps(testIds.profile.scroll)}
         contentInsetAdjustmentBehavior={isIos ? "automatic" : undefined}
         contentContainerStyle={[
           styles.content,
           {
-            paddingLeft: 16 + insets.left,
-            paddingRight: 16 + insets.right,
-            paddingBottom: isIos ? 24 : 24 + insets.bottom,
+            paddingTop: (isIos ? 0 : insets.top) + 24,
+            paddingLeft: insets.left + 20,
+            paddingRight: insets.right + 20,
+            paddingBottom: 24,
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View
-          style={[
-            styles.profileCard,
-            {
-              backgroundColor: colors.surfaceContainerLow,
-              borderColor: colors.outlineVariant,
-            },
-          ]}
-        >
-          <AppAvatar
-            name="User Profile"
-            radius={36}
-            showOnlineBadge
-            testID={testIds.profile.avatar}
-            accessibilityLabel="User avatar"
-          />
-          <View style={styles.profileInfo}>
-            <AppText variant="titleLarge" testID={testIds.profile.title}>
-              User Profile
-            </AppText>
-            <AppText
-              variant="bodyMedium"
-              color="onSurfaceVariant"
-              testID={testIds.profile.description}
-            >
-              user@example.com
-            </AppText>
+        <View style={styles.header}>
+          <View
+            {...leafTestProps(testIds.profile.avatar, "User avatar")}
+            style={[
+              styles.avatar,
+              { backgroundColor: colors.surfaceContainerHigh },
+            ]}
+          >
+            <AppIcon
+              name="account-outline"
+              size={36}
+              color={colors.onSurface}
+            />
           </View>
+          <AppText
+            variant="headlineSmall"
+            weight="semiBold"
+            testID={testIds.profile.title}
+          >
+            User Profile
+          </AppText>
+          <AppText
+            variant="bodyMedium"
+            color="onSurfaceVariant"
+            style={styles.handle}
+            testID={testIds.profile.description}
+          >
+            user@example.com
+          </AppText>
         </View>
 
-        <AppText variant="titleMedium" style={styles.sectionTitle}>
-          Account
+        <View
+          style={[
+            styles.card,
+            styles.statsCard,
+            { backgroundColor: colors.surfaceContainerLow },
+          ]}
+        >
+          <ProfileStat label="Routes" value="12" />
+          <ProfileStat label="Saved" value="28" />
+          <ProfileStat label="Km" value="148" />
+        </View>
+
+        <AppText
+          variant="labelMedium"
+          color="onSurfaceVariant"
+          style={styles.sectionHeader}
+        >
+          PREFERENCES
         </AppText>
-        <AppListCard
-          icon="account-edit-outline"
-          title="Edit Profile"
-          subtitle="Update your name and personal info"
-          onPress={() => showSnackbar("Edit profile coming soon")}
-          testID={testIds.profile.editProfileCard}
-        />
-        <AppListCard
-          icon="bell-outline"
-          title="Notifications"
-          subtitle={notificationsEnabled ? "Enabled" : "Disabled"}
-          showChevron={false}
-          testID={testIds.profile.notificationsCard}
-          trailing={
+
+        <View
+          style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}
+        >
+          <View style={styles.notificationRow}>
+            <Pressable
+              onPress={() => setNotificationsEnabled((prev) => !prev)}
+              style={({ pressed }) => [
+                styles.notificationLabelWrap,
+                pressed && styles.pressed,
+              ]}
+              {...testProps(testIds.profile.notificationsRow, "Notifications")}
+            >
+              <AppText variant="bodyLarge">Notifications</AppText>
+            </Pressable>
             <AppSwitch
               value={notificationsEnabled}
               onValueChange={setNotificationsEnabled}
               testID={testIds.profile.notificationsSwitch}
               accessibilityLabel="Notifications"
             />
-          }
-          onPress={() => setNotificationsEnabled((prev) => !prev)}
-        />
-        <AppListCard
-          icon="shield-lock-outline"
-          title="Privacy & Security"
-          subtitle="Password and session settings"
-          onPress={() => showSnackbar("Privacy & Security coming soon")}
-          testID={testIds.profile.privacyCard}
-        />
+          </View>
 
-        <AppText variant="titleMedium" style={styles.sectionTitle}>
-          Preferences
-        </AppText>
-        <AppListCard
-          icon="cog-outline"
-          title="Appearance"
-          subtitle={`Theme: ${THEME_MODE_LABELS[themeMode]} · ${THEME_PRESET_LABELS[themePreset]}`}
-          onPress={() => setAppearanceSheetVisible(true)}
-          testID={testIds.profile.appearanceCard}
-        />
+          <View
+            style={[styles.divider, { backgroundColor: colors.outlineVariant }]}
+          />
+
+          <View style={styles.appearanceBlock}>
+            <View style={styles.appearanceTop}>
+              <AppText variant="bodyLarge">Appearance</AppText>
+              <AppText variant="bodyMedium" color="onSurfaceVariant">
+                {appearanceLabel}
+              </AppText>
+            </View>
+
+            <View style={styles.appearanceOptions}>
+              {THEME_MODES.map(({ mode, testID }) => {
+                const selected = themeMode === mode;
+                const label = THEME_MODE_LABELS[mode];
+
+                return (
+                  <Pressable
+                    key={mode}
+                    onPress={() => setThemeMode(mode)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    {...testProps(testID, label)}
+                    style={({ pressed }) => [
+                      styles.themeOption,
+                      {
+                        backgroundColor: selected
+                          ? colors.primary
+                          : colors.surfaceContainerHigh,
+                      },
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <AppText
+                      variant="labelMedium"
+                      weight="semiBold"
+                      style={{
+                        color: selected ? colors.onPrimary : colors.onSurface,
+                      }}
+                    >
+                      {label}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </View>
 
         <View style={styles.actions}>
           <AppButton
@@ -138,65 +228,11 @@ export default function ProfileScreen() {
             variant="outlined"
             leftIcon="logout"
             fullWidth
-            onPress={() => setSignOutSheetVisible(true)}
+            onPress={handleSignOut}
             testID={testIds.profile.signOutButton}
           />
         </View>
       </ScrollView>
-
-      <AppBottomSheet
-        visible={appearanceSheetVisible}
-        onClose={() => setAppearanceSheetVisible(false)}
-        title="Appearance"
-        testID={testIds.profile.appearanceSheet}
-      >
-        <AppText variant="titleMedium" style={styles.sheetLabel}>
-          App theme
-        </AppText>
-        <ThemeSwitcher testID={testIds.profile.themeModeSwitcher} />
-        <AppText variant="titleMedium" style={styles.sheetPresetLabel}>
-          Color palette
-        </AppText>
-        <ThemePresetSwitcher testID={testIds.profile.themePresetSwitcher} />
-      </AppBottomSheet>
-
-      <AppBottomSheet
-        visible={signOutSheetVisible}
-        onClose={() => setSignOutSheetVisible(false)}
-        title="Sign out"
-        testID={testIds.profile.signOutSheet}
-      >
-        <AppText
-          variant="bodyMedium"
-          color="onSurfaceVariant"
-          style={styles.signOutMessage}
-        >
-          Are you sure you want to sign out of your account?
-        </AppText>
-        <View style={styles.sheetActions}>
-          <View style={styles.actionItem}>
-            <AppButton
-              label="Cancel"
-              variant="outlined"
-              fullWidth
-              onPress={() => setSignOutSheetVisible(false)}
-              testID={testIds.profile.signOutCancelButton}
-            />
-          </View>
-          <View style={styles.actionItem}>
-            <AppButton
-              label="Sign out"
-              leftIcon="logout"
-              fullWidth
-              onPress={() => {
-                setSignOutSheetVisible(false);
-                signOut();
-              }}
-              testID={testIds.profile.signOutConfirmButton}
-            />
-          </View>
-        </View>
-      </AppBottomSheet>
     </View>
   );
 }
@@ -206,43 +242,87 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    gap: 10,
+    flexGrow: 1,
   },
-  profileCard: {
-    flexDirection: "row",
+  header: {
     alignItems: "center",
-    gap: 16,
-    padding: 16,
+    marginBottom: 24,
+  },
+  avatar: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  handle: {
+    marginTop: 4,
+  },
+  card: {
     borderRadius: 16,
-    borderWidth: 1,
-  },
-  profileInfo: {
-    flex: 1,
-    gap: 4,
-  },
-  sectionTitle: {
-    marginTop: 8,
-  },
-  actions: {
-    marginTop: 12,
-  },
-  sheetLabel: {
-    marginBottom: 12,
-  },
-  sheetPresetLabel: {
-    marginTop: 18,
-    marginBottom: 12,
-  },
-  signOutMessage: {
     marginBottom: 20,
   },
-  sheetActions: {
+  statsCard: {
     flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    marginBottom: 24,
+  },
+  statItem: {
+    flex: 1,
+    alignItems: "center",
+    gap: 2,
+  },
+  statValue: {
+    fontVariant: ["tabular-nums"],
+  },
+  sectionHeader: {
+    marginBottom: 8,
+    marginLeft: 4,
+    letterSpacing: 0.6,
+  },
+  notificationRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  notificationLabelWrap: {
+    flex: 1,
+    paddingVertical: 4,
+  },
+  divider: {
+    height: 1,
+    marginHorizontal: 16,
+  },
+  appearanceBlock: {
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     gap: 12,
   },
-  actionItem: {
+  appearanceTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  appearanceOptions: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  themeOption: {
     flex: 1,
+    paddingVertical: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 8,
+  },
+  pressed: {
+    opacity: 0.78,
+  },
+  actions: {
+    marginTop: 4,
   },
 });

@@ -69,9 +69,10 @@ export function AppButton({
   testID,
   accessibilityLabel,
 }: AppButtonProps) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const blocked = isDisabled || isLoading;
   const isTransparentVariant = variant === "outlined" || variant === "text";
+  const transparentAccent = isDark ? colors.inversePrimary : colors.primary;
   const webCursor = getWebCursor(blocked);
 
   const { backgroundColor, foregroundColor, borderColor } = (() => {
@@ -103,13 +104,13 @@ export function AppButton({
       case "outlined":
         return {
           backgroundColor: "transparent",
-          foregroundColor: colors.primary,
+          foregroundColor: transparentAccent,
           borderColor: colors.outlineVariant,
         };
       case "text":
         return {
           backgroundColor: "transparent",
-          foregroundColor: colors.primary,
+          foregroundColor: transparentAccent,
           borderColor: "transparent",
         };
     }

@@ -7,7 +7,6 @@ import { AppState, type AppStateStatus } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, REQUIRE_AUTH, useAuthSession } from "@/auth";
-import { SnackbarProvider } from "@/components/core";
 import { AppThemeProvider, toNavigationTheme, useAppTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -66,9 +65,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <AppThemeProvider>
-          <SnackbarProvider>
-            <RootNavigator />
-          </SnackbarProvider>
+          <RootNavigator />
         </AppThemeProvider>
       </AuthProvider>
     </SafeAreaProvider>

@@ -1,12 +1,17 @@
 import { Stack } from "expo-router";
 
-import { useTabStackScreenOptions } from "@/layouts/native-stack-options";
+import { useAppTheme } from "@/theme";
 
 export default function ProfileLayout() {
-  const screenOptions = useTabStackScreenOptions();
+  const { colors } = useAppTheme();
 
   return (
-    <Stack screenOptions={screenOptions}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.surface },
+      }}
+    >
       <Stack.Screen name="index" options={{ title: "Profile" }} />
     </Stack>
   );
