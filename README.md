@@ -143,6 +143,7 @@ Since targeting the web is not the primary focus of most React Native projects, 
 - **Autofill handling (`src/components/core/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
 - **Hover & cursor states (`AppButton`):** adds subtle hover feedback and appropriate pointer/disabled cursors on desktop browsers.
 - **JS Tabs fallback (`src/app/(tabs)/_layout.tsx`):** renders the standard Expo Router `Tabs` layout on Web (and on mobile if you disable the native tab bars).
+- **Web build & static hosting (`app.json`):** `web.output` defaults to `"server"` (SSR), so `npx expo export --platform web` generates `dist/client/` and `dist/server/` (requiring a server adapter such as `expo-server/adapter/netlify` on Netlify). If you do not need API routes (`+api.ts`) or per-request SSR, you can switch `web.output` to `"static"` and publish `dist/` directly on static hosts like Netlify without losing any of the template's visual features.
 
 ## Recommended scripts
 
