@@ -43,6 +43,9 @@ const SNAPPY = { stiffness: 420, damping: 32, mass: 1 } as const;
 const CLOSE_DURATION_MS = 200;
 const DISMISS_DISTANCE = 90;
 const DISMISS_VELOCITY = 0.65;
+const EXPAND_DISTANCE = 50;
+const EXPAND_VELOCITY = 0.5;
+const BOTTOM_OVERDRAW = 120;
 
 export interface AppBottomSheetProps {
   visible: boolean;
@@ -103,17 +106,24 @@ export function AppBottomSheet({
     setIsMounted(true);
   }
 
+  const maxTop = insets.top + 8;
+  const halfTop = containerHeight * 0.5;
+  const initialTop = half ? halfTop : maxTop;
+  const panelMaxTravel = Math.max(containerHeight - maxTop, 320);
+
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
 
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const progress = useSharedValue(visible ? 1 : 0);
-  const dragY = useSharedValue(0);
+  const isExpandedRef = useRef(!half);
+  const boundsRef = useRef({ half, halfTop, maxTop, containerHeight });
+  boundsRef.current = { half, halfTop, maxTop, containerHeight };
 
-  const sheetTop = half ? containerHeight * 0.5 : insets.top + 8;
-  const panelMaxTravel = Math.max(containerHeight - sheetTop, 320);
+  const progress = useSharedValue(visible ? 1 : 0);
+  const currentTop = useSharedValue(initialTop);
+  const dragY = useSharedValue(0);
 
   const finishClose = useCallback(() => {
     if (!visibleRef.current) {
@@ -123,6 +133,8 @@ export function AppBottomSheet({
 
   useEffect(() => {
     if (visible) {
+      isExpandedRef.current = !half;
+      currentTop.value = half ? halfTop : maxTop;
       dragY.value = 0;
       progress.value = withSpring(1, SNAPPY);
       return;
@@ -141,7 +153,17 @@ export function AppBottomSheet({
         }
       },
     );
-  }, [dragY, finishClose, isMounted, progress, visible]);
+  }, [
+    currentTop,
+    dragY,
+    finishClose,
+    half,
+    halfTop,
+    isMounted,
+    maxTop,
+    progress,
+    visible,
+  ]);
 
   useEffect(() => {
     if (Platform.OS === "web") {
@@ -174,13 +196,52 @@ export function AppBottomSheet({
           Math.abs(gesture.dy) > 6 &&
           Math.abs(gesture.dy) > Math.abs(gesture.dx),
         onPanResponderMove: (_event, gesture) => {
-          dragY.value = gesture.dy < 0 ? gesture.dy * 0.18 : gesture.dy;
+          const bounds = boundsRef.current;
+          const rawTop = currentTop.value + gesture.dy;
+          if (rawTop < bounds.maxTop) {
+            dragY.value =
+              bounds.maxTop -
+              currentTop.value +
+              (rawTop - bounds.maxTop) * 0.18;
+          } else {
+            dragY.value = gesture.dy;
+          }
         },
         onPanResponderRelease: (_event, gesture) => {
+          const bounds = boundsRef.current;
+
           if (
-            gesture.dy > DISMISS_DISTANCE ||
-            gesture.vy > DISMISS_VELOCITY
+            bounds.half &&
+            !isExpandedRef.current &&
+            (gesture.dy < -EXPAND_DISTANCE || gesture.vy < -EXPAND_VELOCITY)
           ) {
+            isExpandedRef.current = true;
+            currentTop.value = currentTop.value + dragY.value;
+            dragY.value = 0;
+            currentTop.value = withSpring(bounds.maxTop, SNAPPY);
+            return;
+          }
+
+          if (bounds.half && isExpandedRef.current) {
+            if (
+              gesture.dy > bounds.containerHeight * 0.45 ||
+              gesture.vy > 1.1
+            ) {
+              onCloseRef.current();
+              return;
+            }
+            if (gesture.dy > EXPAND_DISTANCE || gesture.vy > EXPAND_VELOCITY) {
+              isExpandedRef.current = false;
+              currentTop.value = currentTop.value + dragY.value;
+              dragY.value = 0;
+              currentTop.value = withSpring(bounds.halfTop, SNAPPY);
+              return;
+            }
+            dragY.value = withSpring(0, SNAPPY);
+            return;
+          }
+
+          if (gesture.dy > DISMISS_DISTANCE || gesture.vy > DISMISS_VELOCITY) {
             onCloseRef.current();
             return;
           }
@@ -190,24 +251,28 @@ export function AppBottomSheet({
           dragY.value = withSpring(0, SNAPPY);
         },
       }),
-    [dragY],
+    [currentTop, dragY],
   );
 
-  const handleLayout = useCallback((event: LayoutChangeEvent) => {
-    const nextHeight = event.nativeEvent.layout.height;
-    if (nextHeight > 0) {
-      setContainerHeight(nextHeight);
-    }
-  }, []);
+  const handleLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const nextHeight = event.nativeEvent.layout.height;
+      if (nextHeight > 0 && nextHeight !== containerHeight) {
+        setContainerHeight(nextHeight);
+        currentTop.value =
+          isExpandedRef.current || !half ? maxTop : nextHeight * 0.5;
+      }
+    },
+    [containerHeight, currentTop, half, maxTop],
+  );
 
   const scrimAnimatedStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
   }));
 
   const panelAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: (1 - progress.value) * panelMaxTravel + dragY.value },
-    ],
+    top: currentTop.value + dragY.value,
+    transform: [{ translateY: (1 - progress.value) * panelMaxTravel }],
   }));
 
   const bottomPadding = Math.max(insets.bottom, keyboardHeight) + 20;
@@ -240,7 +305,6 @@ export function AppBottomSheet({
           style={[
             styles.panel,
             {
-              top: sheetTop,
               backgroundColor: panelBg,
               borderColor: panelBorderColor,
             },
@@ -248,7 +312,7 @@ export function AppBottomSheet({
             style,
           ]}
         >
-          <View {...panResponder.panHandlers}>
+          <View {...panResponder.panHandlers} style={styles.dragHandle}>
             {grabber ? (
               <View style={styles.grabberRow}>
                 <View
@@ -257,16 +321,12 @@ export function AppBottomSheet({
               </View>
             ) : null}
 
-            <View
-              style={[
-                styles.header,
-                { paddingTop: grabber ? 14 : 24 },
-              ]}
-            >
+            <View style={[styles.header, { paddingTop: grabber ? 14 : 24 }]}>
               <AppText
                 variant="titleLarge"
                 weight="semiBold"
                 color={ink}
+                selectable={false}
                 accessibilityRole="header"
                 style={styles.title}
               >
@@ -282,9 +342,7 @@ export function AppBottomSheet({
                   pressed && styles.closeButtonPressed,
                 ]}
               >
-                <View
-                  style={[styles.closePill, { backgroundColor: pillBg }]}
-                >
+                <View style={[styles.closePill, { backgroundColor: pillBg }]}>
                   <AppIcon name="close" size={18} color={ink} />
                 </View>
               </Pressable>
@@ -298,7 +356,7 @@ export function AppBottomSheet({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[
               styles.scrollContent,
-              { paddingBottom: bottomPadding },
+              { paddingBottom: bottomPadding + BOTTOM_OVERDRAW },
             ]}
           >
             {children}
@@ -332,13 +390,16 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    bottom: 0,
+    bottom: -BOTTOM_OVERDRAW,
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     overflow: "hidden",
+  },
+  dragHandle: {
+    ...(Platform.OS === "web" ? { cursor: "grab" as ViewStyle["cursor"] } : {}),
   },
   grabberRow: {
     alignItems: "center",

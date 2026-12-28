@@ -1,7 +1,4 @@
-export {
-  AppBottomSheet,
-  type AppBottomSheetProps,
-} from "./app-bottom-sheet";
+export { AppBottomSheet, type AppBottomSheetProps } from "./app-bottom-sheet";
 export {
   AppCard,
   AppCardButton,

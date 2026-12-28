@@ -51,7 +51,9 @@ function useResolvedItemInk(dark?: boolean): string {
   if (dark === undefined) {
     return theme.colors.onSurface;
   }
-  return dark ? BloodDarkTheme.colors.onSurface : BloodLightTheme.colors.onSurface;
+  return dark
+    ? BloodDarkTheme.colors.onSurface
+    : BloodLightTheme.colors.onSurface;
 }
 
 function ItemTexts({
@@ -128,11 +130,7 @@ export function AppItem({
       {right !== undefined ? (
         right
       ) : (
-        <AppIcon
-          name="chevron-right"
-          size={16}
-          color={withAlpha(ink, 0.45)}
-        />
+        <AppIcon name="chevron-right" size={16} color={withAlpha(ink, 0.45)} />
       )}
     </Pressable>
   );

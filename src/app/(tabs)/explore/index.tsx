@@ -76,7 +76,11 @@ const EXPLORE_ICONS: readonly AppIconName[] = [
 
 function SectionTitle({ title }: { title: string }) {
   return (
-    <AppText variant="titleMedium" weight="semiBold" style={styles.sectionTitle}>
+    <AppText
+      variant="titleMedium"
+      weight="semiBold"
+      style={styles.sectionTitle}
+    >
       {title}
     </AppText>
   );
@@ -475,9 +479,7 @@ export default function ExploreScreen() {
         />
 
         <View style={styles.sectionGap} />
-        <ExploreBottomSheetSection
-          onOpen={() => setIsBottomSheetOpen(true)}
-        />
+        <ExploreBottomSheetSection onOpen={() => setIsBottomSheetOpen(true)} />
 
         <View style={styles.sectionGap} />
         <ExploreIconsSection />

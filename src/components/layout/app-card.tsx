@@ -155,10 +155,7 @@ export function AppCard({
  * Interactive card that acts as a single button triggering `onPress`.
  * Ported from blood-route-kit's `card_button`.
  */
-export function AppCardButton({
-  onPress,
-  ...rest
-}: AppCardButtonProps) {
+export function AppCardButton({ onPress, ...rest }: AppCardButtonProps) {
   return <AppCard onPress={onPress} {...rest} />;
 }
 
