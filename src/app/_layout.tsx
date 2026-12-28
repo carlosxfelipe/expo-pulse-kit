@@ -88,6 +88,17 @@ function RootNavigator() {
         <Stack.Protected guard={REQUIRE_AUTH && !isAuthenticated}>
           <Stack.Screen name="login" />
         </Stack.Protected>
+        <Stack.Screen
+          name="sheet"
+          options={{
+            presentation: "formSheet",
+            headerShown: false,
+            sheetAllowedDetents: Platform.OS === "ios" ? [0.5, 1] : [0.5, 0.93],
+            sheetInitialDetentIndex: 0,
+            sheetGrabberVisible: true,
+            sheetCornerRadius: Platform.OS === "ios" ? -1 : 28,
+          }}
+        />
       </Stack>
     </ThemeProvider>
   );

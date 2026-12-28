@@ -125,7 +125,7 @@ The template supports **Light**, **Dark**, and **System** appearance modes (`The
 
 ## Components & Screens
 
-- **Screens (`src/app/`):** `login.tsx`, `(tabs)/(home)/` (Home), `(tabs)/explore/` (interactive component showcase), and `(tabs)/profile/` (Profile).
+- **Screens (`src/app/`):** `login.tsx`, `sheet.tsx` (global native `formSheet` route for `AppBottomSheet` on iOS/Android), `(tabs)/(home)/` (Home), `(tabs)/explore/` (interactive component showcase), and `(tabs)/profile/` (Profile).
 - **Platform Headers (`src/layouts/native-stack-options.ts`):** `(home)` and `explore` use `useTabStackScreenOptions()` — on iOS, a native `<Stack>` header (`headerLargeTitleEnabled`, `headerTransparent`, Liquid Glass / soft scroll-edge blur) with `contentInsetAdjustmentBehavior="automatic"` on scrollable views, and on Android and Web, a standard `<Stack>` header; `profile` uses a headerless `<Stack>` (`headerShown: false`).
 - **Components (`src/components/`):**
   - **Controls (`controls/`):** `AppButton`, `AppChip` / `AppChips`, `AppSwitch`, `AppTextField`, and `web-autofill.ts`.
@@ -149,6 +149,7 @@ Since targeting the web is not the primary focus of most React Native projects, 
 - **Autofill handling (`src/components/controls/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
 - **Hover & cursor states (`AppButton`):** adds subtle hover feedback and appropriate pointer/disabled cursors on desktop browsers.
 - **JS Tabs fallback (`src/app/(tabs)/_layout.tsx`):** renders the standard Expo Router `Tabs` layout on Web (and on mobile if you disable the native tab bars).
+- **Bottom Sheet web overlay (`src/components/layout/app-bottom-sheet.web.tsx`):** renders a dimmed backdrop, border, grabber, and drag gesture inside `#app` on Web, while iOS and Android present the native `formSheet` route (`src/app/sheet.tsx`).
 - **Web build & static hosting (`app.json`):** `web.output` defaults to `"server"` (SSR), so `npx expo export --platform web` generates `dist/client/` and `dist/server/` (requiring a server adapter such as `expo-server/adapter/netlify` on Netlify). If you do not need API routes (`+api.ts`) or per-request SSR, you can switch `web.output` to `"static"` and publish `dist/` directly on static hosts like Netlify without losing any of the template's visual features.
 
 ## Recommended scripts
