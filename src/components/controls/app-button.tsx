@@ -11,8 +11,7 @@ import {
 import { testProps } from "@/constants/test-ids";
 import { useAppTheme } from "@/theme";
 
-import { AppIcon, type AppIconName } from "./app-icon";
-import { AppText } from "./app-text";
+import { AppIcon, type AppIconName, AppText } from "@/components/display";
 
 export type AppButtonVariant = "filled" | "tonal" | "outlined" | "text";
 

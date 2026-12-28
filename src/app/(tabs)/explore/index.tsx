@@ -10,7 +10,7 @@ import {
   AppTextField,
   BloodAnimation,
   KeyboardAvoidingScrollView,
-} from "@/components/core";
+} from "@/components";
 import { testIds, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme } from "@/theme";
 

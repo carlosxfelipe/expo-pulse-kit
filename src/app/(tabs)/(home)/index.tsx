@@ -5,7 +5,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import { AppButton, AppText } from "@/components/core";
+import { AppButton, AppText } from "@/components";
 import { testIds, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme } from "@/theme";
 

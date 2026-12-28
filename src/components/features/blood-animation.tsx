@@ -11,8 +11,8 @@ import Animated, {
 import { testProps, viewTestProps } from "@/constants/test-ids";
 import { BLOOD_SIM_COLORS, useAppTheme, withAlpha } from "@/theme";
 
-import { AppButton } from "./app-button";
-import { AppText } from "./app-text";
+import { AppButton } from "@/components/controls";
+import { AppText } from "@/components/display";
 
 // Spring presets matching blood-native/native/spring.blood.
 const SMOOTH = { stiffness: 170, damping: 26, mass: 1 } as const;

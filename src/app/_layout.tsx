@@ -15,7 +15,7 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, REQUIRE_AUTH, useAuthSession } from "@/auth";
-import { WebPhoneFrame, WebPhoneInsets } from "@/components/core";
+import { WebPhoneFrame, WebPhoneInsets } from "@/components";
 import { AppThemeProvider, toNavigationTheme, useAppTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();

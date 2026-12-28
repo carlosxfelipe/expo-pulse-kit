@@ -7,7 +7,7 @@ import type { PropsWithChildren } from "react";
 import {
   AUTOFILL_CSS,
   WEB_AUTOFILL_STYLE_ID,
-} from "@/components/core/web-autofill";
+} from "@/components/controls/web-autofill";
 
 const PHONE_FRAME_CSS = `
 :root { --inset-top: 59; --inset-bottom: 34; color-scheme: light dark; }

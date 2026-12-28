@@ -123,11 +123,15 @@ The template supports **Light**, **Dark**, and **System** appearance modes (`The
 - **Default appearance mode in code:** update `useState<ThemeMode>("system")` in `src/theme/theme-mode.tsx` (`"light"`, `"dark"`, or `"system"`).
 - **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) on the **Profile** screen, or call `setThemeMode` from `useThemeMode()`.
 
-## Core Components & Screens
+## Components & Screens
 
 - **Screens (`src/app/`):** `login.tsx`, `(tabs)/(home)/` (Home), `(tabs)/explore/` (interactive component showcase), and `(tabs)/profile/` (Profile).
 - **Platform Headers (`src/layouts/native-stack-options.ts`):** `(home)` and `explore` use `useTabStackScreenOptions()` — on iOS, a native `<Stack>` header (`headerLargeTitleEnabled`, `headerTransparent`, Liquid Glass / soft scroll-edge blur) with `contentInsetAdjustmentBehavior="automatic"` on scrollable views, and on Android and Web, a standard `<Stack>` header; `profile` uses a headerless `<Stack>` (`headerShown: false`).
-- **Core UI (`src/components/core/`):** `BloodAnimation`, `AppButton`, `AppText`, `AppTextField`, `AppSwitch`, `AppIcon`, and `KeyboardAvoidingScrollView`.
+- **Components (`src/components/`):**
+  - **Controls (`controls/`):** `AppButton`, `AppSwitch`, `AppTextField`, and `web-autofill.ts`.
+  - **Display (`display/`):** `AppIcon` and `AppText`.
+  - **Features (`features/`):** `BloodAnimation`.
+  - **Layout (`layout/`):** `KeyboardAvoidingScrollView` and `WebPhoneFrame` / `WebPhoneInsets`.
 
 ## E2E Testing with Maestro
 
@@ -140,7 +144,7 @@ All screens, tabs (`IosNativeTabs` on iOS, `AndroidNativeTabs` on Android, and `
 
 Since targeting the web is not the primary focus of most React Native projects, this template prioritizes mobile (iOS and Android). Even so, a few targeted adjustments are included to keep the React Native Web experience smooth:
 
-- **Autofill handling (`src/components/core/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
+- **Autofill handling (`src/components/controls/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
 - **Hover & cursor states (`AppButton`):** adds subtle hover feedback and appropriate pointer/disabled cursors on desktop browsers.
 - **JS Tabs fallback (`src/app/(tabs)/_layout.tsx`):** renders the standard Expo Router `Tabs` layout on Web (and on mobile if you disable the native tab bars).
 - **Web build & static hosting (`app.json`):** `web.output` defaults to `"server"` (SSR), so `npx expo export --platform web` generates `dist/client/` and `dist/server/` (requiring a server adapter such as `expo-server/adapter/netlify` on Netlify). If you do not need API routes (`+api.ts`) or per-request SSR, you can switch `web.output` to `"static"` and publish `dist/` directly on static hosts like Netlify without losing any of the template's visual features.

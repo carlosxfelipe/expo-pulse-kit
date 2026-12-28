@@ -10,7 +10,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuthSession } from "@/auth";
-import { AppButton, AppIcon, AppSwitch, AppText } from "@/components/core";
+import { AppButton, AppIcon, AppSwitch, AppText } from "@/components";
 import {
   leafTestProps,
   testIds,

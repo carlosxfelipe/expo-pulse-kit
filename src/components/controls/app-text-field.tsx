@@ -22,8 +22,7 @@ import {
 import { testProps, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme } from "@/theme";
 
-import { AppIcon, type AppIconName } from "./app-icon";
-import { AppText } from "./app-text";
+import { AppIcon, type AppIconName, AppText } from "@/components/display";
 import {
   ensureWebAutofillStyle,
   getWebInputProps,

@@ -2,7 +2,7 @@ import { Tabs } from "expo-router/js-tabs";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AppIcon, type AppIconName } from "@/components/core";
+import { AppIcon, type AppIconName } from "@/components";
 import { testIds } from "@/constants/test-ids";
 import { AndroidNativeTabs, IosNativeTabs } from "@/layouts/native-tabs";
 import { useAppTheme } from "@/theme";
