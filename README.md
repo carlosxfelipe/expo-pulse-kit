@@ -18,7 +18,7 @@ This project is a starter kit template configured for cross-platform development
    Since the icon component in this template uses the modular `@react-native-vector-icons` library, install the dependency in your new project:
 
    ```bash
-   npx expo install @react-native-vector-icons/material-design-icons
+   npx expo install @react-native-vector-icons/lucide
    ```
 
 3. **Set up the folder structure:**
@@ -145,6 +145,7 @@ All screens, tabs (`IosNativeTabs` on iOS, `AndroidNativeTabs` on Android, and `
 
 Since targeting the web is not the primary focus of most React Native projects, this template prioritizes mobile (iOS and Android). Even so, a few targeted adjustments are included to keep the React Native Web experience smooth:
 
+- **Phone frame preview (`src/components/layout/web-phone-frame.web.tsx` & `src/app/+html.tsx`):** wraps desktop web previews in a `393×852` phone bezel with simulated safe-area insets (`WebPhoneFrame` / `WebPhoneInsets`), automatically expanding to the full viewport on compact screens (`<= 500px`).
 - **Autofill handling (`src/components/controls/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
 - **Hover & cursor states (`AppButton`):** adds subtle hover feedback and appropriate pointer/disabled cursors on desktop browsers.
 - **JS Tabs fallback (`src/app/(tabs)/_layout.tsx`):** renders the standard Expo Router `Tabs` layout on Web (and on mobile if you disable the native tab bars).

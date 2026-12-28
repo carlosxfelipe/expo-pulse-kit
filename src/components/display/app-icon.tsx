@@ -1,13 +1,17 @@
-import {
-  MaterialDesignIcons,
-  type MaterialDesignIconsIconName,
-} from "@react-native-vector-icons/material-design-icons";
+import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
 import { useEffect, useState } from "react";
 import { Platform, Text, type StyleProp, type TextStyle } from "react-native";
 
 import { testProps } from "@/constants/test-ids";
 
-export type AppIconName = MaterialDesignIconsIconName;
+/**
+ * To switch back to Material Design Icons:
+ * 1. `npx expo install @react-native-vector-icons/material-design-icons`
+ *    (`npm uninstall @react-native-vector-icons/lucide` and remove it from `app.json` plugins)
+ * 2. Swap `Lucide` -> `MaterialDesignIcons` here, in `src/app/_layout.tsx` (`WEB_FONTS`),
+ *    and in `src/layouts/native-tabs.tsx`, then update icon names across `src/`.
+ */
+export type AppIconName = LucideIconName;
 
 export interface AppIconProps {
   name: AppIconName;
@@ -26,9 +30,9 @@ export function AppIcon({
   testID,
   accessibilityLabel,
 }: AppIconProps) {
-  // On web SSR, ExpoFontLoader is absent so MaterialDesignIcons renders a glyph,
+  // On web SSR, ExpoFontLoader is absent so Lucide renders a glyph,
   // whereas on the client it initially renders "" while loading the font.
-  // Defer rendering MaterialDesignIcons until after hydration on web.
+  // Defer rendering Lucide until after hydration on web.
   const [hasHydrated, setHasHydrated] = useState(Platform.OS !== "web");
 
   useEffect(() => {
@@ -49,7 +53,7 @@ export function AppIcon({
   }
 
   return (
-    <MaterialDesignIcons
+    <Lucide
       name={name}
       size={size}
       color={color}

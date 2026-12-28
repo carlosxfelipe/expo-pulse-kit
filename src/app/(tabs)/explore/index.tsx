@@ -40,12 +40,12 @@ import { testIds, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme, withAlpha } from "@/theme";
 
 const EXPLORE_ICONS: readonly AppIconName[] = [
-  "home-outline",
-  "compass-outline",
-  "account-outline",
-  "magnify",
-  "cog-outline",
-  "map-marker-outline",
+  "house",
+  "compass",
+  "user",
+  "search",
+  "settings",
+  "map-pin",
   "plus",
   "minus",
   "arrow-right",
@@ -57,29 +57,29 @@ const EXPLORE_ICONS: readonly AppIconName[] = [
   "chevron-up",
   "chevron-down",
   "check",
-  "close",
-  "heart-outline",
-  "heart-off-outline",
-  "star-outline",
-  "star-off-outline",
-  "bell-outline",
-  "bell-off-outline",
-  "bookmark-outline",
-  "bookmark-check-outline",
-  "lock-outline",
-  "lock-open-variant-outline",
-  "camera-outline",
-  "camera-off-outline",
+  "x",
+  "heart",
+  "heart-off",
+  "star",
+  "star-off",
+  "bell",
+  "bell-off",
+  "bookmark",
+  "bookmark-check",
+  "lock",
+  "lock-open",
+  "camera",
+  "camera-off",
   "download",
   "upload",
-  "eye-outline",
-  "eye-off-outline",
-  "email-outline",
-  "email-open-outline",
-  "share-variant-outline",
-  "trash-can-outline",
-  "calendar-outline",
-  "clock-outline",
+  "eye",
+  "eye-off",
+  "mail",
+  "mail-open",
+  "share",
+  "trash",
+  "calendar",
+  "clock",
 ];
 
 function SectionTitle({ title }: { title: string }) {
@@ -164,7 +164,7 @@ function ExploreButtonsSection({
       <View style={styles.itemGap12} />
       <AppButton
         label="Full Width Button"
-        leftIcon="check-circle-outline"
+        leftIcon="circle-check"
         fullWidth
         onPress={() => {}}
         testID={testIds.explore.fullWidthButton}
@@ -193,21 +193,21 @@ function ExploreChipsSection({
           />
           <AppChip
             label="Favorites"
-            icon="heart-outline"
+            icon="heart"
             selected={selectedIndex === 1}
             onPress={() => onSelect(1)}
             testID={testIds.explore.chipFavorites}
           />
           <AppChip
             label="Nearby"
-            icon="map-marker-outline"
+            icon="map-pin"
             selected={selectedIndex === 2}
             onPress={() => onSelect(2)}
             testID={testIds.explore.chipNearby}
           />
           <AppChip
             label="Locked"
-            icon="lock-outline"
+            icon="lock"
             disabled
             selected={selectedIndex === 3}
             onPress={() => onSelect(3)}
@@ -263,7 +263,7 @@ function ExploreTextFieldSection() {
         onChangeText={setUsername}
         label="Username"
         hintText="Enter your handle"
-        prefixIcon="at"
+        prefixIcon="at-sign"
         autoCapitalize="none"
         testID={testIds.explore.usernameInput}
       />
@@ -272,7 +272,7 @@ function ExploreTextFieldSection() {
         value={password}
         onChangeText={setPassword}
         label="Password"
-        prefixIcon="lock-outline"
+        prefixIcon="lock"
         obscureText
         enableVisibilityToggle
         testID={testIds.explore.passwordInput}
@@ -325,7 +325,7 @@ function ExploreToastSection({ onShow }: { onShow: () => void }) {
         <AppCardFooter>
           <AppButton
             label="Show Toast"
-            leftIcon="bell-outline"
+            leftIcon="bell"
             height={40}
             onPress={onShow}
             testID={testIds.explore.showToastButton}
@@ -507,13 +507,13 @@ function ExploreAvatarsSection() {
           <AppAvatar
             name="Profile"
             size={40}
-            icon="account-outline"
+            icon="user"
             testID={testIds.explore.avatarIcon}
           />
           <AppAvatar
             name="Favorites"
             size={36}
-            icon="heart-outline"
+            icon="heart"
             backgroundColor={colors.primary}
             textColor={colors.onPrimary}
           />

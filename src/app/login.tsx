@@ -22,7 +22,7 @@ function LoginHeader() {
       <View
         style={[styles.logoBox, { backgroundColor: colors.primaryContainer }]}
       >
-        <AppIcon name="routes" size={26} color={colors.onPrimaryContainer} />
+        <AppIcon name="route" size={26} color={colors.onPrimaryContainer} />
       </View>
       <AppText
         variant="headlineMedium"
@@ -138,7 +138,7 @@ export default function LoginScreen() {
             value={email}
             onChangeText={handleEmailChange}
             label="Email"
-            prefixIcon="email-outline"
+            prefixIcon="mail"
             keyboardType="email-address"
             returnKeyType="next"
             autoComplete="email"
@@ -151,7 +151,7 @@ export default function LoginScreen() {
             value={password}
             onChangeText={handlePasswordChange}
             label="Password"
-            prefixIcon="lock-outline"
+            prefixIcon="lock"
             obscureText
             enableVisibilityToggle
             returnKeyType="done"

@@ -22,8 +22,8 @@ const TABS: readonly TabItem[] = [
     title: "Home",
     testID: testIds.tabs.home,
     accessibilityLabel: "Home",
-    activeIcon: "home",
-    inactiveIcon: "home-outline",
+    activeIcon: "house",
+    inactiveIcon: "house", // Optional: swap for an outline variant if available in your icon set
   },
   {
     name: "explore",
@@ -31,15 +31,15 @@ const TABS: readonly TabItem[] = [
     testID: testIds.tabs.explore,
     accessibilityLabel: "Explore",
     activeIcon: "compass",
-    inactiveIcon: "compass-outline",
+    inactiveIcon: "compass", // Optional: swap for an outline variant if available in your icon set
   },
   {
     name: "profile",
     title: "Profile",
     testID: testIds.tabs.profile,
     accessibilityLabel: "Profile",
-    activeIcon: "account",
-    inactiveIcon: "account-outline",
+    activeIcon: "user",
+    inactiveIcon: "user", // Optional: swap for an outline variant if available in your icon set
   },
 ];
 

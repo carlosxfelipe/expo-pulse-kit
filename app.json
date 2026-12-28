@@ -33,7 +33,7 @@
           "imageWidth": 76
         }
       ],
-      "@react-native-vector-icons/material-design-icons"
+      "@react-native-vector-icons/lucide"
     ],
     "experiments": {
       "typedRoutes": true,

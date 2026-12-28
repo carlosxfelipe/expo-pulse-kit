@@ -107,11 +107,7 @@ export default function ProfileScreen() {
               { backgroundColor: colors.surfaceContainerHigh },
             ]}
           >
-            <AppIcon
-              name="account-outline"
-              size={36}
-              color={colors.onSurface}
-            />
+            <AppIcon name="user" size={36} color={colors.onSurface} />
           </View>
           <AppText
             variant="headlineSmall"
@@ -226,7 +222,7 @@ export default function ProfileScreen() {
           <AppButton
             label="Sign out"
             variant="outlined"
-            leftIcon="logout"
+            leftIcon="log-out"
             fullWidth
             onPress={handleSignOut}
             testID={testIds.profile.signOutButton}

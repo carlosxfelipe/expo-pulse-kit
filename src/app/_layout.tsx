@@ -23,7 +23,7 @@ SplashScreen.preventAutoHideAsync();
 const WEB_FONTS: Parameters<typeof useFonts>[0] =
   Platform.OS === "web"
     ? {
-        MaterialDesignIcons: require("@react-native-vector-icons/material-design-icons/fonts/MaterialDesignIcons.ttf"),
+        Lucide: require("@react-native-vector-icons/lucide/fonts/Lucide.ttf"),
       }
     : {};
 

@@ -1,4 +1,4 @@
-import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
+import { Lucide } from "@react-native-vector-icons/lucide";
 import { NativeTabs, type NativeTabsProps } from "expo-router/native-tabs";
 
 import type { TabItem } from "@/app/(tabs)/_layout";
@@ -27,13 +27,13 @@ function NativeTabsShell({
             src={{
               default: (
                 <NativeTabs.Trigger.VectorIcon
-                  family={MaterialDesignIcons}
+                  family={Lucide}
                   name={tab.inactiveIcon}
                 />
               ),
               selected: (
                 <NativeTabs.Trigger.VectorIcon
-                  family={MaterialDesignIcons}
+                  family={Lucide}
                   name={tab.activeIcon}
                 />
               ),

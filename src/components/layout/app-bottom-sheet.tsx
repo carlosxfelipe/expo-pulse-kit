@@ -343,7 +343,7 @@ export function AppBottomSheet({
                 ]}
               >
                 <View style={[styles.closePill, { backgroundColor: pillBg }]}>
-                  <AppIcon name="close" size={18} color={ink} />
+                  <AppIcon name="x" size={18} color={ink} />
                 </View>
               </Pressable>
             </View>

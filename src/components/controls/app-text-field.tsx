@@ -192,7 +192,7 @@ export function AppTextField({
         style={styles.toggleButton}
       >
         <AppIcon
-          name={isObscured ? "eye-outline" : "eye-off-outline"}
+          name={isObscured ? "eye" : "eye-off"}
           size={20}
           color={colors.onSurfaceVariant}
         />
