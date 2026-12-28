@@ -131,7 +131,7 @@ The template supports **Light**, **Dark**, and **System** appearance modes (`The
   - **Controls (`controls/`):** `AppButton`, `AppSwitch`, `AppTextField`, and `web-autofill.ts`.
   - **Display (`display/`):** `AppIcon` and `AppText`.
   - **Features (`features/`):** `BloodAnimation`.
-  - **Layout (`layout/`):** `KeyboardAvoidingScrollView` and `WebPhoneFrame` / `WebPhoneInsets`.
+  - **Layout (`layout/`):** `AppBottomSheet`, `AppCard`, `AppItem` / `AppItemSwitch`, `KeyboardAvoidingScrollView`, and `WebPhoneFrame` / `WebPhoneInsets`.
 
 ## E2E Testing with Maestro
 

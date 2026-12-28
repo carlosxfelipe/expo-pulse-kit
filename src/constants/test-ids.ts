@@ -61,6 +61,14 @@ export const testIds = {
     notificationsSwitch: "switch_explore_notifications",
     usernameInput: "input_explore_username",
     passwordInput: "input_explore_password",
+    cardButton: "btn_explore_card",
+    itemRow: "btn_explore_item",
+    itemSwitchRow: "btn_explore_item_switch_row",
+    itemSwitch: "switch_explore_item",
+    openBottomSheetButton: "btn_explore_open_bottom_sheet",
+    bottomSheet: "sheet_explore_bottom_sheet",
+    bottomSheetCloseButton: "btn_explore_bottom_sheet_close",
+    bottomSheetDoneButton: "btn_explore_bottom_sheet_done",
   },
 
   // Profile Screen
