@@ -128,9 +128,10 @@ The template supports **Light**, **Dark**, and **System** appearance modes (`The
 - **Screens (`src/app/`):** `login.tsx`, `(tabs)/(home)/` (Home), `(tabs)/explore/` (interactive component showcase), and `(tabs)/profile/` (Profile).
 - **Platform Headers (`src/layouts/native-stack-options.ts`):** `(home)` and `explore` use `useTabStackScreenOptions()` — on iOS, a native `<Stack>` header (`headerLargeTitleEnabled`, `headerTransparent`, Liquid Glass / soft scroll-edge blur) with `contentInsetAdjustmentBehavior="automatic"` on scrollable views, and on Android and Web, a standard `<Stack>` header; `profile` uses a headerless `<Stack>` (`headerShown: false`).
 - **Components (`src/components/`):**
-  - **Controls (`controls/`):** `AppButton`, `AppSwitch`, `AppTextField`, and `web-autofill.ts`.
-  - **Display (`display/`):** `AppIcon` and `AppText`.
+  - **Controls (`controls/`):** `AppButton`, `AppChip` / `AppChips`, `AppSwitch`, `AppTextField`, and `web-autofill.ts`.
+  - **Display (`display/`):** `AppAvatar`, `AppIcon`, and `AppText`.
   - **Features (`features/`):** `BloodAnimation`.
+  - **Feedback (`feedback/`):** `AppProgressBar`, `AppSkeleton` (`AppSkeletonGroup`, `AppSkeletonText`), and `AppToast`.
   - **Layout (`layout/`):** `AppBottomSheet`, `AppCard`, `AppItem` / `AppItemSwitch`, `KeyboardAvoidingScrollView`, and `WebPhoneFrame` / `WebPhoneInsets`.
 
 ## E2E Testing with Maestro

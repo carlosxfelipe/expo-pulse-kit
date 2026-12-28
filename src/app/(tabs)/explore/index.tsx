@@ -10,6 +10,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
+  AppAvatar,
   AppBottomSheet,
   AppButton,
   AppCard,
@@ -18,13 +19,20 @@ import {
   AppCardHeader,
   AppCardText,
   AppCardTitle,
+  AppChip,
+  AppChips,
   AppIcon,
   type AppIconName,
   AppItem,
   AppItemSwitch,
+  AppProgressBar,
+  AppSkeleton,
+  AppSkeletonGroup,
+  AppSkeletonText,
   AppSwitch,
   AppText,
   AppTextField,
+  AppToast,
   BloodAnimation,
   KeyboardAvoidingScrollView,
 } from "@/components";
@@ -165,6 +173,52 @@ function ExploreButtonsSection({
   );
 }
 
+function ExploreChipsSection({
+  selectedIndex,
+  onSelect,
+}: {
+  selectedIndex: number;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Chips" />
+      <AppCard>
+        <AppChips>
+          <AppChip
+            label="All"
+            selected={selectedIndex === 0}
+            onPress={() => onSelect(0)}
+            testID={testIds.explore.chipAll}
+          />
+          <AppChip
+            label="Favorites"
+            icon="heart-outline"
+            selected={selectedIndex === 1}
+            onPress={() => onSelect(1)}
+            testID={testIds.explore.chipFavorites}
+          />
+          <AppChip
+            label="Nearby"
+            icon="map-marker-outline"
+            selected={selectedIndex === 2}
+            onPress={() => onSelect(2)}
+            testID={testIds.explore.chipNearby}
+          />
+          <AppChip
+            label="Locked"
+            icon="lock-outline"
+            disabled
+            selected={selectedIndex === 3}
+            onPress={() => onSelect(3)}
+            testID={testIds.explore.chipLocked}
+          />
+        </AppChips>
+      </AppCard>
+    </>
+  );
+}
+
 function ExploreSwitchSection({
   enabled,
   onToggle,
@@ -223,6 +277,105 @@ function ExploreTextFieldSection() {
         enableVisibilityToggle
         testID={testIds.explore.passwordInput}
       />
+    </>
+  );
+}
+
+function ExploreProgressBarSection({
+  steps,
+  onAdvance,
+}: {
+  steps: number;
+  onAdvance: () => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Progress Bar" />
+      <AppCard>
+        <AppProgressBar
+          progress={steps / 3}
+          label="Sync progress"
+          testID={testIds.explore.progressBar}
+        />
+        <View style={styles.progressGap} />
+        <View style={styles.progressRow}>
+          <AppCardText>{`${steps} of 3 steps`}</AppCardText>
+          <AppButton
+            label={steps >= 3 ? "Reset" : "Advance"}
+            variant="tonal"
+            height={40}
+            onPress={onAdvance}
+            testID={testIds.explore.progressStepButton}
+          />
+        </View>
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreToastSection({ onShow }: { onShow: () => void }) {
+  return (
+    <>
+      <SectionTitle title="Toast" />
+      <AppCard>
+        <AppCardHeader
+          title="Floating Toast"
+          subtitle="Temporary status banner anchored above bottom navigation."
+        />
+        <AppCardFooter>
+          <AppButton
+            label="Show Toast"
+            leftIcon="bell-outline"
+            height={40}
+            onPress={onShow}
+            testID={testIds.explore.showToastButton}
+          />
+        </AppCardFooter>
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreSkeletonSection({
+  visible,
+  onToggle,
+}: {
+  visible: boolean;
+  onToggle: (value: boolean) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Skeleton" />
+      <AppCard>
+        <View style={styles.skeletonToggleRow}>
+          <View style={styles.skeletonCopy}>
+            <AppCardTitle>Loading Placeholder</AppCardTitle>
+            <AppCardText>Pulsing loading preview</AppCardText>
+          </View>
+          <AppSwitch
+            value={visible}
+            onValueChange={onToggle}
+            testID={testIds.explore.skeletonSwitch}
+            accessibilityLabel="Show skeleton"
+          />
+        </View>
+        {visible ? (
+          <>
+            <View style={styles.itemGap12} />
+            <AppSkeletonGroup
+              label="Loading preview"
+              testID={testIds.explore.skeletonGroup}
+            >
+              <View style={styles.skeletonPreviewRow}>
+                <AppSkeleton width={48} height={48} radius={10} />
+                <View style={styles.skeletonLines}>
+                  <AppSkeletonText lines={2} />
+                </View>
+              </View>
+            </AppSkeletonGroup>
+          </>
+        ) : null}
+      </AppCard>
     </>
   );
 }
@@ -337,6 +490,39 @@ function ExploreBottomSheetSection({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+function ExploreAvatarsSection() {
+  const { colors } = useAppTheme();
+
+  return (
+    <>
+      <SectionTitle title="Avatars" />
+      <AppCard>
+        <View style={styles.avatarsRow}>
+          <AppAvatar
+            name="Carlos Felipe"
+            size={48}
+            testID={testIds.explore.avatarInitials}
+          />
+          <AppAvatar name="Maria Isabelle" size={40} />
+          <AppAvatar
+            name="Profile"
+            size={40}
+            icon="account-outline"
+            testID={testIds.explore.avatarIcon}
+          />
+          <AppAvatar
+            name="Favorites"
+            size={36}
+            icon="heart-outline"
+            backgroundColor={colors.primary}
+            textColor={colors.onPrimary}
+          />
+        </View>
+      </AppCard>
+    </>
+  );
+}
+
 function ExploreIconsSection() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -400,7 +586,11 @@ export default function ExploreScreen() {
   const isIos = Platform.OS === "ios";
 
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedChip, setSelectedChip] = useState(0);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [progressSteps, setProgressSteps] = useState(1);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [showSkeletons, setShowSkeletons] = useState(true);
   const [cardTaps, setCardTaps] = useState(0);
   const [itemAlertsEnabled, setItemAlertsEnabled] = useState(false);
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
@@ -457,6 +647,12 @@ export default function ExploreScreen() {
         />
 
         <View style={styles.sectionGap} />
+        <ExploreChipsSection
+          selectedIndex={selectedChip}
+          onSelect={setSelectedChip}
+        />
+
+        <View style={styles.sectionGap} />
         <ExploreSwitchSection
           enabled={notificationsEnabled}
           onToggle={setNotificationsEnabled}
@@ -464,6 +660,25 @@ export default function ExploreScreen() {
 
         <View style={styles.sectionGap} />
         <ExploreTextFieldSection />
+
+        <View style={styles.sectionGap} />
+        <ExploreProgressBarSection
+          steps={progressSteps}
+          onAdvance={() =>
+            setProgressSteps((prev) => (prev >= 3 ? 0 : prev + 1))
+          }
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreToastSection
+          onShow={() => setToastMessage("Changes saved cleanly.")}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreSkeletonSection
+          visible={showSkeletons}
+          onToggle={setShowSkeletons}
+        />
 
         <View style={styles.sectionGap} />
         <ExploreCardsSection
@@ -482,8 +697,17 @@ export default function ExploreScreen() {
         <ExploreBottomSheetSection onOpen={() => setIsBottomSheetOpen(true)} />
 
         <View style={styles.sectionGap} />
+        <ExploreAvatarsSection />
+
+        <View style={styles.sectionGap} />
         <ExploreIconsSection />
       </KeyboardAvoidingScrollView>
+
+      <AppToast
+        message={toastMessage}
+        onDismiss={() => setToastMessage(null)}
+        testID={testIds.explore.toast}
+      />
 
       <AppBottomSheet
         visible={isBottomSheetOpen}
@@ -551,6 +775,37 @@ const styles = StyleSheet.create({
   itemDivider: {
     height: 1,
     marginHorizontal: 16,
+  },
+  progressGap: {
+    height: 8,
+  },
+  progressRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  skeletonToggleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
+  },
+  skeletonCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  skeletonPreviewRow: {
+    flexDirection: "row",
+    gap: 12,
+    alignItems: "center",
+  },
+  skeletonLines: {
+    flex: 1,
+  },
+  avatarsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   iconGrid: {
     flexDirection: "row",
