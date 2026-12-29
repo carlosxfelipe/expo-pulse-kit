@@ -1,6 +1,12 @@
 import { Lucide, type LucideIconName } from "@react-native-vector-icons/lucide";
 import { useEffect, useState } from "react";
-import { Platform, Text, type StyleProp, type TextStyle } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  Text,
+  type StyleProp,
+  type TextStyle,
+} from "react-native";
 
 import { testProps } from "@/constants/test-ids";
 
@@ -44,6 +50,7 @@ export function AppIcon({
       <Text
         selectable={false}
         style={[
+          styles.icon,
           { fontSize: size, lineHeight: size, width: size, height: size },
           style,
         ]}
@@ -57,8 +64,14 @@ export function AppIcon({
       name={name}
       size={size}
       color={color}
-      style={style}
+      style={[styles.icon, style]}
       {...testProps(testID, accessibilityLabel)}
     />
   );
 }
+
+const styles = StyleSheet.create({
+  icon: {
+    flexShrink: 0,
+  },
+});

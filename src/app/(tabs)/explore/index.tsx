@@ -1,4 +1,4 @@
-import { useIsFocused } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   Platform,
@@ -22,9 +22,12 @@ import {
   AppChip,
   AppChips,
   AppIcon,
+  AppIconButton,
   type AppIconName,
   AppItem,
   AppItemSwitch,
+  AppItemText,
+  AppItemValue,
   AppProgressBar,
   AppSkeleton,
   AppSkeletonGroup,
@@ -37,7 +40,12 @@ import {
   KeyboardAvoidingScrollView,
 } from "@/components";
 import { testIds, viewTestProps } from "@/constants/test-ids";
-import { useAppTheme, withAlpha } from "@/theme";
+import {
+  THEME_MODE_LABELS,
+  useAppTheme,
+  useThemeMode,
+  withAlpha,
+} from "@/theme";
 
 const EXPLORE_ICONS: readonly AppIconName[] = [
   "house",
@@ -429,12 +437,17 @@ function ExploreItemsSection({
   alertsEnabled,
   onAlertsChange,
   onOpenSheet,
+  appearanceLabel,
+  onOpenAppearance,
 }: {
   alertsEnabled: boolean;
   onAlertsChange: (value: boolean) => void;
   onOpenSheet: () => void;
+  appearanceLabel: string;
+  onOpenAppearance: () => void;
 }) {
   const { colors } = useAppTheme();
+  const dividerColor = withAlpha(colors.onSurface, 0.1);
 
   return (
     <>
@@ -446,12 +459,7 @@ function ExploreItemsSection({
           onPress={onOpenSheet}
           testID={testIds.explore.itemRow}
         />
-        <View
-          style={[
-            styles.itemDivider,
-            { backgroundColor: withAlpha(colors.onSurface, 0.1) },
-          ]}
-        />
+        <View style={[styles.itemDivider, { backgroundColor: dividerColor }]} />
         <AppItemSwitch
           title="Item switch"
           detail="Toggles alert state"
@@ -459,6 +467,19 @@ function ExploreItemsSection({
           onValueChange={onAlertsChange}
           testID={testIds.explore.itemSwitchRow}
           switchTestID={testIds.explore.itemSwitch}
+        />
+        <View style={[styles.itemDivider, { backgroundColor: dividerColor }]} />
+        <AppItemValue
+          title="Appearance"
+          value={appearanceLabel}
+          onPress={onOpenAppearance}
+          testID={testIds.explore.itemValueRow}
+        />
+        <View style={[styles.itemDivider, { backgroundColor: dividerColor }]} />
+        <AppItemText
+          title="App version"
+          value="1.0.0"
+          testID={testIds.explore.itemTextRow}
         />
       </AppCard>
     </>
@@ -523,7 +544,15 @@ function ExploreAvatarsSection() {
   );
 }
 
-function ExploreIconsSection() {
+function ExploreIconsSection({
+  alertsEnabled,
+  onToggleAlerts,
+  onShowToast,
+}: {
+  alertsEnabled: boolean;
+  onToggleAlerts: () => void;
+  onShowToast: () => void;
+}) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
@@ -549,6 +578,32 @@ function ExploreIconsSection() {
     <>
       <SectionTitle title="Icons" />
       <AppCard>
+        <View style={styles.iconActionsRow}>
+          <View style={styles.iconActionsMeta}>
+            <AppCardTitle>Icon Buttons</AppCardTitle>
+            <AppCardText>48pt accessible icon targets</AppCardText>
+          </View>
+          <AppIconButton
+            name={alertsEnabled ? "check" : "heart"}
+            accessibilityLabel="Toggle alerts"
+            size={22}
+            onPress={onToggleAlerts}
+            testID={testIds.explore.iconButtonFavorite}
+          />
+          <AppIconButton
+            name="bell"
+            accessibilityLabel="Show toast"
+            size={22}
+            onPress={onShowToast}
+            testID={testIds.explore.iconButtonNotify}
+          />
+        </View>
+        <View
+          style={[
+            styles.iconDivider,
+            { backgroundColor: withAlpha(colors.onSurface, 0.1) },
+          ]}
+        />
         <View
           onLayout={(event) => {
             const nextWidth = event.nativeEvent.layout.width;
@@ -581,6 +636,7 @@ function ExploreIconsSection() {
 
 export default function ExploreScreen() {
   const { colors } = useAppTheme();
+  const { themeMode } = useThemeMode();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const isIos = Platform.OS === "ios";
@@ -691,6 +747,8 @@ export default function ExploreScreen() {
           alertsEnabled={itemAlertsEnabled}
           onAlertsChange={setItemAlertsEnabled}
           onOpenSheet={() => setIsBottomSheetOpen(true)}
+          appearanceLabel={THEME_MODE_LABELS[themeMode]}
+          onOpenAppearance={() => router.navigate("/profile")}
         />
 
         <View style={styles.sectionGap} />
@@ -700,7 +758,11 @@ export default function ExploreScreen() {
         <ExploreAvatarsSection />
 
         <View style={styles.sectionGap} />
-        <ExploreIconsSection />
+        <ExploreIconsSection
+          alertsEnabled={itemAlertsEnabled}
+          onToggleAlerts={() => setItemAlertsEnabled((prev) => !prev)}
+          onShowToast={() => setToastMessage("Changes saved cleanly.")}
+        />
       </KeyboardAvoidingScrollView>
 
       <AppToast
@@ -806,6 +868,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+  },
+  iconActionsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  iconActionsMeta: {
+    flex: 1,
+    gap: 2,
+  },
+  iconDivider: {
+    height: 1,
+    marginVertical: 12,
   },
   iconGrid: {
     flexDirection: "row",

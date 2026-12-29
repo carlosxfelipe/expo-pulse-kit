@@ -12,11 +12,22 @@ import {
   View,
   type AppStateStatus,
 } from "react-native";
+import {
+  configureReanimatedLogger,
+  ReanimatedLogLevel,
+} from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, REQUIRE_AUTH, useAuthSession } from "@/auth";
 import { WebPhoneFrame, WebPhoneInsets } from "@/components";
 import { AppThemeProvider, toNavigationTheme, useAppTheme } from "@/theme";
+
+// Reanimated 4 + React 19 triggers false-positive `strict` render-read warnings when
+// AnimatedComponent's PropsFilter evaluates initial `useAnimatedStyle` values on re-renders.
+configureReanimatedLogger({
+  level: ReanimatedLogLevel.warn,
+  strict: false,
+});
 
 SplashScreen.preventAutoHideAsync();
 

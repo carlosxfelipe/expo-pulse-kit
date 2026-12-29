@@ -17,6 +17,10 @@ export {
   type AppItemProps,
   AppItemSwitch,
   type AppItemSwitchProps,
+  AppItemText,
+  type AppItemTextProps,
+  AppItemValue,
+  type AppItemValueProps,
 } from "./app-item";
 export {
   KeyboardAvoidingScrollView,

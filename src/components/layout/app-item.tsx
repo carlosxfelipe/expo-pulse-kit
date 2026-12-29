@@ -31,6 +31,31 @@ export interface AppItemProps {
   accessibilityLabel?: string;
 }
 
+export interface AppItemValueProps {
+  title: string;
+  value: string;
+  onPress?: () => void;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+  disabled?: boolean;
+  dark?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+  accessibilityLabel?: string;
+}
+
+export interface AppItemTextProps {
+  title: string;
+  value: string;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
+  disabled?: boolean;
+  dark?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+  accessibilityLabel?: string;
+}
+
 export interface AppItemSwitchProps {
   title: string;
   detail?: string;
@@ -67,25 +92,33 @@ function ItemTexts({
 }) {
   return (
     <>
-      <AppText
-        variant="bodyLarge"
-        color={ink}
-        numberOfLines={1}
-        style={styles.title}
-      >
+      <AppText variant="bodyLarge" color={ink} style={styles.title}>
         {title}
       </AppText>
       {detail ? (
         <AppText
           variant="bodyMedium"
           color={withAlpha(ink, 0.6)}
-          numberOfLines={1}
           style={styles.detail}
         >
           {detail}
         </AppText>
       ) : null}
     </>
+  );
+}
+
+function ItemEnd({ value, ink }: { value: string; ink: string }) {
+  return (
+    <View style={styles.end}>
+      <AppText
+        variant="bodyLarge"
+        color={withAlpha(ink, 0.6)}
+        style={styles.endValue}
+      >
+        {value}
+      </AppText>
+    </View>
   );
 }
 
@@ -137,7 +170,87 @@ export function AppItem({
 }
 
 /**
- * Settings list row pairing a tappable text block with `AppSwitch`.
+ * Interactive list row displaying a trailing `value` and right chevron icon.
+ * Ported from blood-route-kit's `item_value`.
+ */
+export function AppItemValue({
+  title,
+  value,
+  onPress,
+  paddingHorizontal = 16,
+  paddingVertical = 12,
+  disabled = false,
+  dark,
+  style,
+  testID,
+  accessibilityLabel,
+}: AppItemValueProps) {
+  const ink = useResolvedItemInk(dark);
+  const label = accessibilityLabel ?? `${title}, ${value}`;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      {...testProps(testID, label)}
+      style={({ pressed }) => [
+        styles.row,
+        { paddingHorizontal, paddingVertical },
+        disabled && styles.disabled,
+        pressed && !disabled && styles.pressedItem,
+        style,
+      ]}
+    >
+      <View style={styles.texts}>
+        <ItemTexts title={title} ink={ink} />
+      </View>
+      <ItemEnd value={value} ink={ink} />
+      <AppIcon name="chevron-right" size={16} color={withAlpha(ink, 0.45)} />
+    </Pressable>
+  );
+}
+
+/**
+ * Read-only list row displaying a title and trailing `value` without chevron or press action.
+ * Ported from blood-route-kit's `item_text`.
+ */
+export function AppItemText({
+  title,
+  value,
+  paddingHorizontal = 16,
+  paddingVertical = 12,
+  disabled = false,
+  dark,
+  style,
+  testID,
+  accessibilityLabel,
+}: AppItemTextProps) {
+  const ink = useResolvedItemInk(dark);
+  const label = accessibilityLabel ?? `${title}, ${value}`;
+
+  return (
+    <View
+      accessible
+      {...testProps(testID, label)}
+      style={[
+        styles.row,
+        { paddingHorizontal, paddingVertical },
+        disabled && styles.disabled,
+        style,
+      ]}
+    >
+      <View style={styles.texts}>
+        <ItemTexts title={title} ink={ink} />
+      </View>
+      <ItemEnd value={value} ink={ink} />
+    </View>
+  );
+}
+
+/**
+ * Settings list row exposed as a single accessible switch control.
  * Ported from blood-route-kit's `item_switch`.
  */
 export function AppItemSwitch({
@@ -158,33 +271,40 @@ export function AppItemSwitch({
   const resolvedLabel = accessibilityLabel ?? title;
 
   return (
-    <View
-      style={[
+    <Pressable
+      onPress={() => onValueChange(!value)}
+      disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value, disabled }}
+      accessibilityHint={detail}
+      {...testProps(testID, resolvedLabel)}
+      style={({ pressed }) => [
         styles.row,
         { paddingHorizontal, paddingVertical },
         disabled && styles.disabled,
+        pressed && !disabled && styles.pressedLabel,
         style,
       ]}
     >
-      <Pressable
-        onPress={() => onValueChange(!value)}
-        disabled={disabled}
-        {...testProps(testID, resolvedLabel)}
-        style={({ pressed }) => [
-          styles.labelWrap,
-          pressed && !disabled && styles.pressedLabel,
-        ]}
-      >
+      <View style={styles.labelWrap}>
         <ItemTexts title={title} detail={detail} ink={ink} />
-      </Pressable>
-      <AppSwitch
-        value={value}
-        onValueChange={onValueChange}
-        disabled={disabled}
-        testID={switchTestID}
-        accessibilityLabel={resolvedLabel}
-      />
-    </View>
+      </View>
+      {/* Hide the inner switch from screen readers and pointer events so the row acts as one switch without double-firing. */}
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        style={styles.control}
+      >
+        <AppSwitch
+          value={value}
+          onValueChange={onValueChange}
+          disabled={disabled}
+          testID={switchTestID}
+          accessibilityLabel={resolvedLabel}
+        />
+      </View>
+    </Pressable>
   );
 }
 
@@ -197,13 +317,25 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   texts: {
-    flex: 1,
+    flex: 3,
     gap: 2,
   },
+  end: {
+    flex: 2,
+    alignItems: "flex-end",
+  },
+  endValue: {
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: "right",
+  },
   labelWrap: {
-    flex: 1,
+    flex: 3,
     paddingVertical: 4,
     gap: 2,
+  },
+  control: {
+    flexShrink: 0,
   },
   title: {
     fontSize: 16,

@@ -67,7 +67,7 @@ export function AppProgressBar({
   const fillStyle = useAnimatedStyle(() => {
     const clamped = Math.min(Math.max(animatedProgress.value, 0), 1);
     return {
-      width: `${clamped * 100}%`,
+      transform: [{ scale: clamped }],
     };
   });
 
@@ -86,12 +86,11 @@ export function AppProgressBar({
         style,
       ]}
     >
+      {/* A 200%-wide square aligned to the end sits with its center at x = 0 so `scale` animates fill without relayout. */}
       <Animated.View
         style={[
           styles.fill,
           {
-            height,
-            borderRadius: radius,
             backgroundColor: resolvedTint,
           },
           fillStyle,
@@ -104,10 +103,13 @@ export function AppProgressBar({
 const styles = StyleSheet.create({
   track: {
     flexDirection: "row",
+    justifyContent: "flex-end",
     alignItems: "center",
     overflow: "hidden",
   },
   fill: {
-    minWidth: 0,
+    width: "200%",
+    aspectRatio: 1,
+    flexShrink: 0,
   },
 });
