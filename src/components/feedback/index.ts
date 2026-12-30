@@ -1,3 +1,4 @@
+export { AppBanner, type AppBannerProps } from "./app-banner";
 export { AppProgressBar, type AppProgressBarProps } from "./app-progress-bar";
 export {
   AppSkeleton,

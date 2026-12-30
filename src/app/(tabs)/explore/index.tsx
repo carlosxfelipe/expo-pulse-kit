@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   AppAvatar,
+  AppBanner,
   AppBottomSheet,
   AppButton,
   AppCard,
@@ -340,6 +341,49 @@ function ExploreToastSection({ onShow }: { onShow: () => void }) {
           />
         </AppCardFooter>
       </AppCard>
+    </>
+  );
+}
+
+function ExploreBannerSection({ onRetry }: { onRetry: () => void }) {
+  return (
+    <>
+      <SectionTitle title="Banner" />
+      <AppBanner
+        title="Heads Up"
+        text="Neutral banner for general information."
+        kind="neutral"
+        testID={testIds.explore.bannerNeutral}
+      />
+      <View style={styles.itemGap12} />
+      <AppBanner
+        title="Offline Mode"
+        text="Changes stay queued until the connection returns."
+        kind="warning"
+        testID={testIds.explore.bannerWarning}
+      >
+        <AppButton
+          label="Retry"
+          variant="outlined"
+          height={40}
+          onPress={onRetry}
+          testID={testIds.explore.bannerWarningRetryButton}
+        />
+      </AppBanner>
+      <View style={styles.itemGap12} />
+      <AppBanner
+        title="Sync Ready"
+        text="All local components use your app theme palette."
+        kind="success"
+        testID={testIds.explore.bannerSuccess}
+      />
+      <View style={styles.itemGap12} />
+      <AppBanner
+        title="Sync Failed"
+        text="Could not reach the server. Check your connection."
+        kind="danger"
+        testID={testIds.explore.bannerDanger}
+      />
     </>
   );
 }
@@ -728,6 +772,11 @@ export default function ExploreScreen() {
         <View style={styles.sectionGap} />
         <ExploreToastSection
           onShow={() => setToastMessage("Changes saved cleanly.")}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreBannerSection
+          onRetry={() => setToastMessage("Changes saved cleanly.")}
         />
 
         <View style={styles.sectionGap} />

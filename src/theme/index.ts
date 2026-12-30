@@ -3,8 +3,10 @@ export {
   BloodDarkTheme,
   BloodLightTheme,
   BloodTheme,
+  mixHex,
   withAlpha,
 } from "./blood-theme";
+export { type Tone, type ToneColors, tone, toneFromColors } from "./tone";
 export {
   AppThemeProvider,
   THEME_MODE_LABELS,

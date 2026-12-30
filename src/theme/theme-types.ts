@@ -18,6 +18,10 @@ export interface AppColorScheme {
   onError: string;
   errorContainer: string;
   onErrorContainer: string;
+  success: string;
+  successContainer: string;
+  warning: string;
+  warningContainer: string;
   surface: string;
   surfaceContainerLowest: string;
   surfaceContainerLow: string;

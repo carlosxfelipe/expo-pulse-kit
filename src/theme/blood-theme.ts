@@ -10,6 +10,7 @@ const BLOOD_SEED = "#C4122F";
 
 // Palette ported from blood-route-kit/src/theme.blood:
 // primary `#C4122F`, ink `#16090C`, paper `#F3F4F6`, surface high `#E8E3E5`,
+// error `#C23B1B`, success `#1B6B3A`/`#E0F2E6`, warning `#774900`/`#FBEED0`,
 // tonal `#F9E3E7` / `#9E0E26`, and switch outline `#9E9295`.
 const lightColors: AppColorScheme = {
   primary: "#C4122F",
@@ -24,10 +25,14 @@ const lightColors: AppColorScheme = {
   onTertiary: "#FFFFFF",
   tertiaryContainer: "#FFD9DF",
   onTertiaryContainer: "#2C1519",
-  error: "#BA1A1A",
+  error: "#C23B1B",
   onError: "#FFFFFF",
-  errorContainer: "#FFDAD6",
-  onErrorContainer: "#410002",
+  errorContainer: mixHex("#FFFFFF", "#C23B1B", 0.1),
+  onErrorContainer: "#C23B1B",
+  success: "#1B6B3A",
+  successContainer: "#E0F2E6",
+  warning: "#774900",
+  warningContainer: "#FBEED0",
   surface: "#F3F4F6",
   surfaceContainerLowest: "#FFFFFF",
   surfaceContainerLow: "#FFFFFF",
@@ -49,6 +54,7 @@ const lightColors: AppColorScheme = {
 // Dark palette ported from blood-route-kit/src/theme.blood:
 // primary `#C4122F`, bright accent `#FF5C75`, ink `#F7F1F1`, paper `#100B0C`,
 // surface low `#1C1416`, surface high `#2B2022`, track off `#36292C`,
+// error `#FF9A76`, success `#7BD99A`/`#17301F`, warning `#F2C063`/`#352808`,
 // tonal `#38151C` / `#FFB3BF`, and switch outline `#7A6B6E`.
 const darkColors: AppColorScheme = {
   primary: "#C4122F",
@@ -63,10 +69,14 @@ const darkColors: AppColorScheme = {
   onTertiary: "#3A282B",
   tertiaryContainer: "#523D41",
   onTertiaryContainer: "#F4D8DD",
-  error: "#FFB4AB",
-  onError: "#690005",
-  errorContainer: "#93000A",
-  onErrorContainer: "#FFDAD6",
+  error: "#FF9A76",
+  onError: "#16090C",
+  errorContainer: mixHex("#1C1416", "#FF9A76", 0.1),
+  onErrorContainer: "#FF9A76",
+  success: "#7BD99A",
+  successContainer: "#17301F",
+  warning: "#F2C063",
+  warningContainer: "#352808",
   surface: "#100B0C",
   surfaceContainerLowest: "#0B0708",
   surfaceContainerLow: "#1C1416",
@@ -127,11 +137,34 @@ export const BLOOD_SIM_COLORS = {
   hudLiveText: "#FFB3BF",
 } as const;
 
-export function withAlpha(hex: string, alpha: number): string {
+function parseHexChannels(hex: string): readonly [number, number, number] {
   const normalized = hex.replace("#", "");
-  const r = Number.parseInt(normalized.slice(0, 2), 16);
-  const g = Number.parseInt(normalized.slice(2, 4), 16);
-  const b = Number.parseInt(normalized.slice(4, 6), 16);
+  return [
+    Number.parseInt(normalized.slice(0, 2), 16),
+    Number.parseInt(normalized.slice(2, 4), 16),
+    Number.parseInt(normalized.slice(4, 6), 16),
+  ];
+}
+
+/** Mixes two `#RRGGBB` colors linearly using the same per-channel rounding as `blood-native`. */
+export function mixHex(
+  baseHex: string,
+  tintHex: string,
+  amount: number,
+): string {
+  const [r1, g1, b1] = parseHexChannels(baseHex);
+  const [r2, g2, b2] = parseHexChannels(tintHex);
+  const k = Math.min(Math.max(amount, 0), 1);
+  const mixChannel = (x: number, y: number) =>
+    Math.floor(x + (y - x) * k + 0.5)
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
+  return `#${mixChannel(r1, r2)}${mixChannel(g1, g2)}${mixChannel(b1, b2)}`;
+}
+
+export function withAlpha(hex: string, alpha: number): string {
+  const [r, g, b] = parseHexChannels(hex);
   const clamped = Math.min(Math.max(alpha, 0), 1);
   return `rgba(${r}, ${g}, ${b}, ${clamped})`;
 }
