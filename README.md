@@ -1,10 +1,33 @@
-# Expo Pulse Kit
+<h1 align="center">Expo Pulse Kit</h1>
+
+<p align="center"><b>Cross-platform starter kit for iOS, Android, and Web, built with Expo and React Native.</b></p>
+
+<div align="center">
+
+[![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-4630EB?style=flat&labelColor=20232A)](https://docs.expo.dev/versions/v58.0.0/)
+[![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-20232A?style=flat&labelColor=20232A)](https://reactnative.dev/)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%2C%20Android%20%26%20Web-4630EB?style=flat&labelColor=20232A)](#how-to-run-the-project)
+[![License](https://img.shields.io/badge/license-MIT-4630EB?style=flat&labelColor=20232A)](LICENSE)
+
+</div>
 
 > **⚠️ THIS PROJECT IS CURRENTLY UNDER DEVELOPMENT.**
 
 Note: The web version would require dedicated adjustments to be treated as a standalone web product. The main focus of this template is mobile (Android and iOS), so the web build is intended only as a quick workaround.
 
 This project is a starter kit template configured for cross-platform development (iOS, Android, and Web) using Expo.
+
+## Preview
+
+The Explore screen compares the Blood, Blue, and Purple themes in both appearance modes.
+
+### Light Mode
+
+![Expo Pulse Kit — Explore screen with Blood, Blue, and Purple themes in light mode](preview/themes-light.png)
+
+### Dark Mode
+
+![Expo Pulse Kit — Explore screen with Blood, Blue, and Purple themes in dark mode](preview/themes-dark.png)
 
 ## How to use this template in a new project
 
@@ -123,6 +146,7 @@ The template supports three color themes, **Blood**, **Blue**, and **Purple**, a
 - **Blue colors:** edit the palette constants or `lightColors` / `darkColors` in `src/theme/blue-theme.ts`.
 - **Purple colors:** edit the palette constants or `lightColors` / `darkColors` in `src/theme/purple-theme.ts`.
 - **Available themes and default:** update `ThemeName`, `THEMES`, `THEME_NAME_LABELS`, and `DEFAULT_THEME_NAME` in `src/theme/active-theme.ts`.
+- **Palette modules:** import `BloodPalette`, `BluePalette`, or `PurplePalette` from `@/theme` to access each palette's tokens, helpers, and resolved theme objects without name collisions.
 - **Default appearance mode in code:** update `useState<ThemeMode>("system")` in `src/theme/theme-mode.tsx` (`"light"`, `"dark"`, or `"system"`).
 - **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) and the **Theme** selector (`Blood`, `Blue`, `Purple`) on the **Profile** screen, or call `setThemeMode` / `setThemeName` from `useThemeMode()`.
 - **Semantic tones:** update tone mappings in `src/theme/tone.ts`.
