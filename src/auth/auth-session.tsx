@@ -8,7 +8,7 @@ import {
 } from "react";
 
 // Set to false to disable the login flow and start directly on the main tabs.
-export const REQUIRE_AUTH = true;
+export const REQUIRE_AUTH = false;
 
 interface AuthSessionContextValue {
   isAuthenticated: boolean;

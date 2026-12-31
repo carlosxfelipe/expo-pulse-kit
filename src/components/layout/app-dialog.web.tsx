@@ -11,11 +11,7 @@ export type { AppDialogProps };
  * Web centered modal dialog portaled into `#app` (`WebPhoneFrame`) with Escape handling.
  * Ported from blood-route-kit's `dialog`.
  */
-export function AppDialog({
-  visible,
-  onDismiss,
-  ...rest
-}: AppDialogProps) {
+export function AppDialog({ visible, onDismiss, ...rest }: AppDialogProps) {
   const { colors } = useAppTheme();
 
   return (

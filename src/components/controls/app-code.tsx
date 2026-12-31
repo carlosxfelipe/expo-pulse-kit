@@ -80,7 +80,12 @@ export function AppCode({
       style={[styles.wrapper, disabled && styles.disabled, style]}
     >
       {label ? (
-        <AppText variant="labelLarge" weight="medium" color={ink} style={styles.label}>
+        <AppText
+          variant="labelLarge"
+          weight="medium"
+          color={ink}
+          style={styles.label}
+        >
           {label}
         </AppText>
       ) : null}
@@ -96,8 +101,7 @@ export function AppCode({
             const here =
               !disabled &&
               focused &&
-              (index === digits ||
-                (index + 1 === count && digits === count));
+              (index === digits || (index + 1 === count && digits === count));
             const borderColor = disabled
               ? withAlpha(ink, 0.18)
               : hasError

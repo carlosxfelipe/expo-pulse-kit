@@ -505,9 +505,7 @@ function ExploreSelectSection({
       <View style={styles.itemGap12} />
       <AppSelect
         label="Fallback region"
-        value={
-          regionIndex === null ? "" : SELECT_REGION_OPTIONS[regionIndex]
-        }
+        value={regionIndex === null ? "" : SELECT_REGION_OPTIONS[regionIndex]}
         hint="Choose region"
         error={regionIndex === null ? "Please select a region" : undefined}
         onPress={onOpenRegion}
@@ -1282,7 +1280,8 @@ function ExploreAccordionSection({
           testID={`${testIds.explore.accordionList}_0`}
         >
           <AppCardText>
-            Edits are queued locally and flushed as soon as a connection returns.
+            Edits are queued locally and flushed as soon as a connection
+            returns.
           </AppCardText>
         </AppAccordion>
         <AppDivider />
@@ -1861,9 +1860,7 @@ export default function ExploreScreen() {
           currentStep={flowStep}
           onBack={() => setFlowStep((prev) => Math.max(0, prev - 1))}
           onNext={() =>
-            setFlowStep((prev) =>
-              Math.min(STEP_TITLES.length - 1, prev + 1),
-            )
+            setFlowStep((prev) => Math.min(STEP_TITLES.length - 1, prev + 1))
           }
         />
 

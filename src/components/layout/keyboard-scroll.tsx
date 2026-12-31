@@ -1,4 +1,12 @@
-import { type ComponentRef, useCallback, useEffect, useRef } from "react";
+import {
+  type ComponentRef,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -125,6 +133,18 @@ export function useKeyboardAutoScroll(
   };
 }
 
+const ScrollLockContext = createContext<((locked: boolean) => void) | null>(
+  null,
+);
+
+/**
+ * Returns a callback to temporarily lock/unlock scrolling on the nearest
+ * ancestor `KeyboardAvoidingScrollView` (e.g., during vertical drag gestures).
+ */
+export function useScrollLock() {
+  return useContext(ScrollLockContext);
+}
+
 export interface KeyboardAvoidingScrollViewProps extends ScrollViewProps {
   containerStyle?: StyleProp<ViewStyle>;
   keyboardVerticalOffset?: number;
@@ -139,26 +159,31 @@ export function KeyboardAvoidingScrollView({
   keyboardVerticalOffset,
   keyboardShouldPersistTaps = "handled",
   onScroll,
+  scrollEnabled = true,
   children,
   ...rest
 }: KeyboardAvoidingScrollViewProps) {
   const { scrollRef, scrollViewProps } = useKeyboardAutoScroll(onScroll);
+  const [scrollLocked, setScrollLocked] = useState(false);
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "web" ? undefined : "padding"}
-      keyboardVerticalOffset={keyboardVerticalOffset}
-      style={[styles.flex, containerStyle]}
-    >
-      <ScrollView
-        ref={scrollRef}
-        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-        {...rest}
-        {...scrollViewProps}
+    <ScrollLockContext.Provider value={setScrollLocked}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "web" ? undefined : "padding"}
+        keyboardVerticalOffset={keyboardVerticalOffset}
+        style={[styles.flex, containerStyle]}
       >
-        {children}
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <ScrollView
+          ref={scrollRef}
+          keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+          {...rest}
+          scrollEnabled={scrollEnabled && !scrollLocked}
+          {...scrollViewProps}
+        >
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </ScrollLockContext.Provider>
   );
 }
 

@@ -246,9 +246,7 @@ export function AppCalendar({
                 accessibilityState={{ selected, disabled: !works }}
                 {...testProps(
                   testID ? `${testID}_d${day.day}` : undefined,
-                  isToday
-                    ? `Today, ${formatDayText(day)}`
-                    : formatDayText(day),
+                  isToday ? `Today, ${formatDayText(day)}` : formatDayText(day),
                 )}
                 style={({ pressed }) => [
                   styles.dayCell,
@@ -262,9 +260,7 @@ export function AppCalendar({
                     {
                       backgroundColor: discBg,
                       borderWidth: isToday ? 1.5 : 0,
-                      borderColor: selected
-                        ? discBg
-                        : withAlpha(ink, 0.35),
+                      borderColor: selected ? discBg : withAlpha(ink, 0.35),
                     },
                   ]}
                 >
@@ -278,10 +274,7 @@ export function AppCalendar({
                           ? ink
                           : withAlpha(ink, 0.45)
                     }
-                    style={[
-                      styles.dayText,
-                      !works && styles.closedDayText,
-                    ]}
+                    style={[styles.dayText, !works && styles.closedDayText]}
                   >
                     {String(day.day)}
                   </AppText>

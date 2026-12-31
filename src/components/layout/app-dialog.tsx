@@ -10,11 +10,7 @@ export type { AppDialogProps };
  * Centered modal dialog with scrim dismissal and native `Modal` presentation.
  * Ported from blood-route-kit's `dialog`.
  */
-export function AppDialog({
-  visible,
-  onDismiss,
-  ...rest
-}: AppDialogProps) {
+export function AppDialog({ visible, onDismiss, ...rest }: AppDialogProps) {
   const { colors } = useAppTheme();
 
   return (

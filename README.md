@@ -107,11 +107,11 @@ Route protection is handled with `Stack.Protected` in `src/app/_layout.tsx` and 
 
 ```ts
 // Set to false to disable the login flow and start directly on the main tabs.
-export const REQUIRE_AUTH = true;
+export const REQUIRE_AUTH = false;
 ```
 
-- `REQUIRE_AUTH = true` (default) — starts on `/login` (`src/app/login.tsx`) and redirects to the main tabs after signing in.
-- `REQUIRE_AUTH = false` — skips the login screen and opens directly on the main tabs (`Home`, `Explore`, `Profile`).
+- `REQUIRE_AUTH = false` (default) — skips the login screen and opens directly on the main tabs (`Home`, `Explore`, `Profile`).
+- `REQUIRE_AUTH = true` — starts on `/login` (`src/app/login.tsx`) and redirects to the main tabs after signing in.
 
 ## Themes (Light / Dark)
 

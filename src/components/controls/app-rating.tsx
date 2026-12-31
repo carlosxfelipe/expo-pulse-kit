@@ -58,7 +58,12 @@ export function AppRating({
       style={[styles.wrapper, disabled && styles.disabled, style]}
     >
       {label ? (
-        <AppText variant="labelLarge" weight="medium" color={ink} style={styles.label}>
+        <AppText
+          variant="labelLarge"
+          weight="medium"
+          color={ink}
+          style={styles.label}
+        >
           {label}
         </AppText>
       ) : null}

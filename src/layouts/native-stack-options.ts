@@ -20,6 +20,7 @@ export function useTabStackScreenOptions(): StackScreenOptions {
     return {
       headerShown: true,
       headerShadowVisible: false,
+      headerBackButtonDisplayMode: "minimal",
       headerStyle: { backgroundColor: colors.surface },
       headerTintColor: colors.onSurface,
       headerTitleStyle: { color: colors.onSurface },
@@ -39,6 +40,7 @@ export function useTabStackScreenOptions(): StackScreenOptions {
     scrollEdgeEffects: hasLiquidGlass ? { top: "soft" } : undefined,
     headerShadowVisible: false,
     headerLargeTitleShadowVisible: false,
+    headerBackButtonDisplayMode: "minimal",
     headerTintColor: colors.primary,
     headerTitleStyle: { color: colors.onSurface },
     headerLargeTitleStyle: { color: colors.onSurface },

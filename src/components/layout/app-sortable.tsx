@@ -1,20 +1,28 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   PanResponder,
   Platform,
-  Pressable,
   type StyleProp,
   StyleSheet,
   View,
   type ViewStyle,
 } from "react-native";
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 
-import { AppIconButton } from "@/components/controls";
 import { AppIcon, AppText } from "@/components/display";
 import { testProps, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme, withAlpha } from "@/theme";
 
-const ROW_HEIGHT = 58;
+import { useScrollLock } from "./keyboard-scroll";
+
+const SORT_GAP = 8;
+const SORT_ROW_MIN = 58;
+const SNAPPY = { stiffness: 420, damping: 32, mass: 1 } as const;
 
 export interface AppSortableRow {
   id: string;
@@ -30,11 +38,16 @@ export interface AppSortableProps {
   testID?: string;
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
 function reorderRows(
   list: readonly AppSortableRow[],
   from: number,
   to: number,
 ): AppSortableRow[] {
+  if (to < 0 || to >= list.length || from === to) return [...list];
   const next = [...list];
   const [moved] = next.splice(from, 1);
   if (!moved) return next;
@@ -42,9 +55,263 @@ function reorderRows(
   return next;
 }
 
+function rowHeight(heights: Record<string, number>, id: string): number {
+  return heights[id] ?? SORT_ROW_MIN;
+}
+
+function computeReach(
+  rows: readonly AppSortableRow[],
+  heights: Record<string, number>,
+  from: number,
+  far: number,
+): number {
+  let up = 0;
+  let down = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    if (i < from) {
+      up += rowHeight(heights, rows[i].id) + SORT_GAP;
+    } else if (i > from) {
+      down += rowHeight(heights, rows[i].id) + SORT_GAP;
+    }
+  }
+  return clamp(far, -up, down);
+}
+
+function computeLands(
+  rows: readonly AppSortableRow[],
+  heights: Record<string, number>,
+  from: number,
+  far: number,
+): number {
+  const mine = rowHeight(heights, rows[from].id);
+  let to = from;
+  let gone = 0;
+
+  while (far > 0 && to + 1 < rows.length) {
+    const next = rowHeight(heights, rows[to + 1].id);
+    if (far <= gone + SORT_GAP + (mine + next) / 2) {
+      return to;
+    }
+    gone += next + SORT_GAP;
+    to += 1;
+  }
+
+  while (far < 0 && to > 0) {
+    const next = rowHeight(heights, rows[to - 1].id);
+    if (-far <= gone + SORT_GAP + (mine + next) / 2) {
+      return to;
+    }
+    gone += next + SORT_GAP;
+    to -= 1;
+  }
+
+  return to;
+}
+
+interface SortableRowItemProps {
+  row: AppSortableRow;
+  index: number;
+  isMine: boolean;
+  isMoving: boolean;
+  isAnyPicked: boolean;
+  pickedTitle: string | null;
+  asideTarget: number;
+  activeDragY: SharedValue<number>;
+  bordered: boolean;
+  testID?: string;
+  onMeasure: (id: string, height: number) => void;
+  onGripTouchChange: (held: boolean) => void;
+  onDragStart: (index: number) => void;
+  onDragMove: (index: number, dy: number) => void;
+  onDragEnd: (index: number, dy: number, moved: boolean) => void;
+  onDragCancel: () => void;
+}
+
+function SortableRowItem({
+  row,
+  index,
+  isMine,
+  isMoving,
+  isAnyPicked,
+  pickedTitle,
+  asideTarget,
+  activeDragY,
+  bordered,
+  testID,
+  onMeasure,
+  onGripTouchChange,
+  onDragStart,
+  onDragMove,
+  onDragEnd,
+  onDragCancel,
+}: SortableRowItemProps) {
+  const { colors } = useAppTheme();
+  const [gripPressed, setGripPressed] = useState(false);
+  const asideY = useSharedValue(0);
+
+  useEffect(() => {
+    if (!isMoving || isMine) {
+      asideY.value = 0;
+      return;
+    }
+    asideY.value = withSpring(asideTarget, SNAPPY);
+  }, [asideTarget, asideY, isMine, isMoving]);
+
+  const latestRef = useRef({
+    index,
+    onGripTouchChange,
+    onDragStart,
+    onDragMove,
+    onDragEnd,
+    onDragCancel,
+  });
+  latestRef.current = {
+    index,
+    onGripTouchChange,
+    onDragStart,
+    onDragMove,
+    onDragEnd,
+    onDragCancel,
+  };
+
+  const movedRef = useRef(false);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => {
+          movedRef.current = false;
+          setGripPressed(true);
+          latestRef.current.onGripTouchChange(true);
+          latestRef.current.onDragStart(latestRef.current.index);
+        },
+        onPanResponderMove: (_event, gesture) => {
+          if (!movedRef.current && Math.abs(gesture.dy) <= 4) {
+            return;
+          }
+          movedRef.current = true;
+          latestRef.current.onDragMove(latestRef.current.index, gesture.dy);
+        },
+        onPanResponderRelease: (_event, gesture) => {
+          const moved = movedRef.current;
+          movedRef.current = false;
+          setGripPressed(false);
+          latestRef.current.onGripTouchChange(false);
+          latestRef.current.onDragEnd(
+            latestRef.current.index,
+            gesture.dy,
+            moved,
+          );
+        },
+        onPanResponderTerminate: () => {
+          movedRef.current = false;
+          setGripPressed(false);
+          latestRef.current.onGripTouchChange(false);
+          latestRef.current.onDragCancel();
+        },
+      }),
+    [],
+  );
+
+  const animatedStyle = useAnimatedStyle(() => {
+    if (!isMoving) {
+      return { transform: [{ translateY: 0 }] };
+    }
+    return {
+      transform: [{ translateY: isMine ? activeDragY.value : asideY.value }],
+    };
+  }, [isMine, isMoving]);
+
+  const ink = colors.onSurface;
+  const mutedGrip = withAlpha(ink, 0.45);
+  const borderColor = isMine
+    ? colors.accent
+    : bordered
+      ? withAlpha(ink, 0.1)
+      : "transparent";
+  const borderWidth = isMine ? 1.5 : bordered ? 1 : 0;
+  const gripColor = isAnyPicked && !isMoving ? colors.accent : mutedGrip;
+
+  const webGripStyle: ViewStyle | undefined =
+    Platform.OS === "web"
+      ? ({
+          cursor:
+            isMine && isMoving ? "grabbing" : isAnyPicked ? "pointer" : "grab",
+          userSelect: "none",
+          touchAction: "none",
+        } as ViewStyle)
+      : undefined;
+
+  const gripLabel =
+    isAnyPicked && !isMine && pickedTitle
+      ? `Put ${pickedTitle} at position ${index + 1}`
+      : `Move ${row.title}`;
+
+  return (
+    <Animated.View
+      onLayout={(event) => {
+        const h = event.nativeEvent.layout.height;
+        if (h > 0) {
+          onMeasure(row.id, h);
+        }
+      }}
+      {...viewTestProps(testID ? `${testID}_row_${index}` : undefined)}
+      style={[
+        styles.rowWrap,
+        {
+          backgroundColor: colors.surfaceContainerLow,
+          borderWidth,
+          borderColor,
+        },
+        isMine && isMoving && styles.draggingRow,
+        animatedStyle,
+      ]}
+    >
+      <View
+        {...panResponder.panHandlers}
+        onTouchStart={() => latestRef.current.onGripTouchChange(true)}
+        onTouchEnd={() => {
+          if (!movedRef.current) {
+            latestRef.current.onGripTouchChange(false);
+          }
+        }}
+        onTouchCancel={() => latestRef.current.onGripTouchChange(false)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isMine }}
+        {...testProps(
+          testID ? `${testID}_grip_${index}` : undefined,
+          gripLabel,
+        )}
+        style={[styles.grip, gripPressed && styles.gripPressed, webGripStyle]}
+      >
+        <AppIcon name="grip-vertical" size={20} color={gripColor} />
+      </View>
+
+      <View style={styles.content}>
+        <AppText
+          variant="bodyLarge"
+          weight="semiBold"
+          color={ink}
+          style={styles.titleText}
+        >
+          {row.title}
+        </AppText>
+        {row.subtitle ? (
+          <AppText variant="bodySmall" color="muted">
+            {row.subtitle}
+          </AppText>
+        ) : null}
+      </View>
+    </Animated.View>
+  );
+}
+
 /**
- * Reorderable row list supporting both grip drag gestures and accessible
- * tap-to-pick / tap-to-place reordering. Ported from blood-route-kit's `sortable`.
+ * Accessible drag-and-tap reorderable list styled with app theme card surfaces.
+ * Ported from blood-route-kit's `sortable`.
  */
 export function AppSortable({
   rows,
@@ -53,97 +320,107 @@ export function AppSortable({
   style,
   testID,
 }: AppSortableProps) {
-  const { colors } = useAppTheme();
-  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
+  const setScrollLocked = useScrollLock();
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
   const [dragState, setDragState] = useState<{
-    index: number;
-    offsetY: number;
+    fromIndex: number;
+    toIndex: number;
   } | null>(null);
 
-  const latestRef = useRef({ rows, onReorder });
-  latestRef.current = { rows, onReorder };
+  const heightsRef = useRef<Record<string, number>>({});
+  const activeDragY = useSharedValue(0);
+  const latestRef = useRef({ rows, onReorder, pickedKey, setScrollLocked });
+  latestRef.current = { rows, onReorder, pickedKey, setScrollLocked };
 
-  const dragRef = useRef<{
-    startIndex: number;
-    currentIndex: number;
-    moved: boolean;
-  } | null>(null);
+  useEffect(() => {
+    return () => {
+      latestRef.current.setScrollLocked?.(false);
+    };
+  }, []);
 
-  const ink = colors.onSurface;
-  const mutedGrip = withAlpha(ink, 0.45);
-  const border = withAlpha(ink, 0.1);
-  const pickedBg = withAlpha(colors.accent, 0.08);
+  const fromByPick =
+    pickedKey !== null ? rows.findIndex((r) => r.id === pickedKey) : -1;
+  const isMoving = dragState !== null;
+  const fromIndex = isMoving ? dragState.fromIndex : fromByPick;
+  const hasPicked = fromIndex >= 0 && fromIndex < rows.length;
+  const toIndex = isMoving ? dragState.toIndex : fromIndex;
+  const stepSize = hasPicked
+    ? rowHeight(heightsRef.current, rows[fromIndex].id) + SORT_GAP
+    : 0;
+  const pickedTitle = hasPicked && !isMoving ? rows[fromIndex].title : null;
 
-  const handleGripPress = (index: number) => {
-    if (pickedIndex === null) {
-      setPickedIndex(index);
-      return;
-    }
-    if (pickedIndex === index) {
-      setPickedIndex(null);
-      return;
-    }
-    onReorder(reorderRows(rows, pickedIndex, index));
-    setPickedIndex(null);
+  const handleMeasure = (id: string, height: number) => {
+    heightsRef.current[id] = height;
   };
 
-  const handleRowPress = (index: number) => {
-    if (pickedIndex === null) return;
-    if (pickedIndex !== index) {
-      onReorder(reorderRows(rows, pickedIndex, index));
-    }
-    setPickedIndex(null);
+  const handleGripTouchChange = (held: boolean) => {
+    latestRef.current.setScrollLocked?.(held);
   };
 
-  const createGripResponder = (rowIndex: number) =>
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 4,
-      onPanResponderGrant: () => {
-        dragRef.current = {
-          startIndex: rowIndex,
-          currentIndex: rowIndex,
-          moved: false,
-        };
-      },
-      onPanResponderMove: (_, gesture) => {
-        const drag = dragRef.current;
-        if (!drag) return;
-        if (!drag.moved && Math.abs(gesture.dy) <= 4) return;
-        drag.moved = true;
+  const handleDragStart = (index: number) => {
+    activeDragY.value = 0;
+    setDragState(null);
+    void index;
+  };
 
-        const currentRows = latestRef.current.rows;
-        const delta = Math.round(gesture.dy / ROW_HEIGHT);
-        const targetIndex = Math.max(
-          0,
-          Math.min(currentRows.length - 1, drag.startIndex + delta),
-        );
+  const handleDragMove = (index: number, dy: number) => {
+    const currentRows = latestRef.current.rows;
+    const clampedY = computeReach(currentRows, heightsRef.current, index, dy);
+    activeDragY.value = clampedY;
+    const nextTo = computeLands(
+      currentRows,
+      heightsRef.current,
+      index,
+      clampedY,
+    );
+    setDragState((prev) =>
+      prev && prev.fromIndex === index && prev.toIndex === nextTo
+        ? prev
+        : { fromIndex: index, toIndex: nextTo },
+    );
+  };
 
-        if (targetIndex !== drag.currentIndex) {
-          const next = reorderRows(currentRows, drag.currentIndex, targetIndex);
-          drag.currentIndex = targetIndex;
-          latestRef.current.onReorder(next);
+  const handleDragEnd = (index: number, dy: number, moved: boolean) => {
+    const currentRows = latestRef.current.rows;
+    activeDragY.value = 0;
+    setDragState(null);
+
+    if (!moved) {
+      const currentPicked = latestRef.current.pickedKey;
+      const pickedIdx =
+        currentPicked !== null
+          ? currentRows.findIndex((r) => r.id === currentPicked)
+          : -1;
+      if (pickedIdx >= 0) {
+        if (pickedIdx !== index) {
+          latestRef.current.onReorder(
+            reorderRows(currentRows, pickedIdx, index),
+          );
         }
+        setPickedKey(null);
+      } else {
+        setPickedKey(currentRows[index]?.id ?? null);
+      }
+      return;
+    }
 
-        const residual =
-          gesture.dy - (drag.currentIndex - drag.startIndex) * ROW_HEIGHT;
-        setDragState({ index: drag.currentIndex, offsetY: residual });
-      },
-      onPanResponderRelease: () => {
-        const drag = dragRef.current;
-        dragRef.current = null;
-        setDragState(null);
-        if (drag && !drag.moved) {
-          handleGripPress(rowIndex);
-        } else {
-          setPickedIndex(null);
-        }
-      },
-      onPanResponderTerminate: () => {
-        dragRef.current = null;
-        setDragState(null);
-      },
-    });
+    const clampedY = computeReach(currentRows, heightsRef.current, index, dy);
+    const targetTo = computeLands(
+      currentRows,
+      heightsRef.current,
+      index,
+      clampedY,
+    );
+    setPickedKey(null);
+    if (targetTo !== index) {
+      latestRef.current.onReorder(reorderRows(currentRows, index, targetTo));
+    }
+  };
+
+  const handleDragCancel = () => {
+    activeDragY.value = 0;
+    setDragState(null);
+  };
 
   return (
     <View
@@ -153,105 +430,36 @@ export function AppSortable({
       style={[styles.container, style]}
     >
       {rows.map((row, index) => {
-        const isDragged = dragState?.index === index;
-        const isPicked = pickedIndex === index;
-        const panHandlers = createGripResponder(index).panHandlers;
-        const webCursor: ViewStyle["cursor"] =
-          Platform.OS === "web"
-            ? pickedIndex !== null
-              ? "pointer"
-              : "default"
-            : undefined;
-        const borderWidth = isPicked || isDragged ? 1.5 : bordered ? 1 : 0;
-        const borderColor =
-          isPicked || isDragged
-            ? colors.accent
-            : bordered
-              ? border
-              : "transparent";
+        const isMine = hasPicked && index === fromIndex;
+        let asideTarget = 0;
+        if (isMoving && hasPicked) {
+          if (index > fromIndex && index <= toIndex) {
+            asideTarget = -stepSize;
+          } else if (index < fromIndex && index >= toIndex) {
+            asideTarget = stepSize;
+          }
+        }
 
         return (
-          <View
+          <SortableRowItem
             key={row.id}
-            style={[
-              styles.rowWrap,
-              {
-                backgroundColor: colors.surfaceContainerLow,
-                borderWidth,
-                borderColor,
-              },
-              isPicked && { backgroundColor: pickedBg },
-              isDragged && {
-                backgroundColor: colors.surfaceContainerHigh,
-                transform: [{ translateY: dragState.offsetY }],
-                zIndex: 10,
-                shadowColor: colors.shadow,
-                shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: 0.18,
-                shadowRadius: 24,
-                elevation: 6,
-              },
-            ]}
-          >
-            <Pressable
-              onPress={() => handleRowPress(index)}
-              disabled={pickedIndex === null}
-              {...testProps(
-                testID ? `${testID}_row_${index}` : undefined,
-                pickedIndex !== null
-                  ? `Move item here, position ${index + 1}`
-                  : row.title,
-              )}
-              style={[
-                styles.rowBody,
-                webCursor ? { cursor: webCursor } : undefined,
-              ]}
-            >
-              <View
-                {...panHandlers}
-                accessibilityRole="button"
-                accessibilityLabel={`Reorder ${row.title}`}
-                accessibilityHint={
-                  isPicked
-                    ? "Selected. Tap another row to place."
-                    : "Drag or double-tap to reorder."
-                }
-                {...testProps(testID ? `${testID}_grip_${index}` : undefined)}
-                style={[
-                  styles.grip,
-                  Platform.OS === "web" && { cursor: "grab" },
-                ]}
-              >
-                <AppIcon
-                  name="grip-vertical"
-                  size={20}
-                  color={isPicked || isDragged ? colors.accent : mutedGrip}
-                />
-              </View>
-
-              <View style={styles.textWrap}>
-                <AppText variant="bodyLarge" weight="semiBold" style={styles.titleText}>
-                  {row.title}
-                </AppText>
-                {row.subtitle ? (
-                  <AppText variant="bodySmall" color="muted">
-                    {row.subtitle}
-                  </AppText>
-                ) : null}
-              </View>
-
-              {pickedIndex !== null && !isPicked ? (
-                <AppIconButton
-                  name="arrow-up-down"
-                  size={18}
-                  color={colors.accent}
-                  accessibilityLabel={`Place at position ${index + 1}`}
-                  onPress={() => handleRowPress(index)}
-                  style={styles.placeBtn}
-                />
-              ) : null}
-            </Pressable>
-          </View>
+            row={row}
+            index={index}
+            isMine={isMine}
+            isMoving={isMoving}
+            isAnyPicked={hasPicked}
+            pickedTitle={pickedTitle}
+            asideTarget={asideTarget}
+            activeDragY={activeDragY}
+            bordered={bordered}
+            testID={testID}
+            onMeasure={handleMeasure}
+            onGripTouchChange={handleGripTouchChange}
+            onDragStart={handleDragStart}
+            onDragMove={handleDragMove}
+            onDragEnd={handleDragEnd}
+            onDragCancel={handleDragCancel}
+          />
         );
       })}
     </View>
@@ -260,39 +468,43 @@ export function AppSortable({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 8,
+    gap: SORT_GAP,
   },
   rowWrap: {
-    minHeight: ROW_HEIGHT,
-    borderRadius: 14,
-    justifyContent: "center",
-  },
-  rowBody: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: ROW_HEIGHT,
-    paddingVertical: 4,
-    paddingRight: 12,
-    paddingLeft: 4,
     gap: 4,
+    minHeight: SORT_ROW_MIN,
+    paddingLeft: 4,
+    paddingRight: 12,
+    paddingVertical: 4,
+    borderRadius: 14,
+  },
+  draggingRow: {
+    zIndex: 10,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    elevation: 6,
   },
   grip: {
     width: 48,
     height: 48,
+    flexShrink: 0,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
-  textWrap: {
+  gripPressed: {
+    opacity: 0.6,
+  },
+  content: {
     flex: 1,
     gap: 2,
   },
   titleText: {
     fontSize: 17,
     lineHeight: 23,
-  },
-  placeBtn: {
-    width: 36,
-    height: 36,
   },
 });

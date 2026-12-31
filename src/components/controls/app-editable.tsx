@@ -68,11 +68,7 @@ export function AppEditable({
 
   const borderWidth = live ? 1.5 : hasError && !disabled ? 1 : 0;
   const borderColor =
-    hasError && !disabled
-      ? colors.error
-      : live
-        ? colors.accent
-        : "transparent";
+    hasError && !disabled ? colors.error : live ? colors.accent : "transparent";
 
   return (
     <View
