@@ -2,18 +2,25 @@ import type { Theme as NavigationTheme } from "expo-router";
 import { Platform, type TextStyle } from "react-native";
 
 export interface AppColorScheme {
+  // Primary & accent
   primary: string;
   onPrimary: string;
-  primaryContainer: string;
-  onPrimaryContainer: string;
-  secondary: string;
-  onSecondary: string;
-  secondaryContainer: string;
-  onSecondaryContainer: string;
-  tertiary: string;
-  onTertiary: string;
-  tertiaryContainer: string;
-  onTertiaryContainer: string;
+  accent: string;
+  inversePrimary: string;
+
+  // Text & surfaces
+  onSurface: string;
+  onSurfaceVariant: string;
+  surface: string;
+  surfaceContainerLowest: string;
+  surfaceContainerLow: string;
+  surfaceContainer: string;
+  surfaceContainerHigh: string;
+  surfaceContainerHighest: string;
+  inverseSurface: string;
+  onInverseSurface: string;
+
+  // Semantic status
   error: string;
   onError: string;
   errorContainer: string;
@@ -22,22 +29,33 @@ export interface AppColorScheme {
   successContainer: string;
   warning: string;
   warningContainer: string;
-  surface: string;
-  surfaceContainerLowest: string;
-  surfaceContainerLow: string;
-  surfaceContainer: string;
-  surfaceContainerHigh: string;
-  surfaceContainerHighest: string;
-  onSurface: string;
-  onSurfaceVariant: string;
+  online: string;
+
+  // Button variant and state colors
+  buttonDisabled: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
+  secondaryContainer: string;
+  onSecondaryContainer: string;
+
+  // Switch colors
+  switchTrackOff: string;
   outline: string;
   outlineVariant: string;
-  inverseSurface: string;
-  onInverseSurface: string;
-  inversePrimary: string;
+
+  // Supporting roles & overlays
+  secondary: string;
+  onSecondary: string;
+  tertiary: string;
+  onTertiary: string;
+  tertiaryContainer: string;
+  onTertiaryContainer: string;
   scrim: string;
+  sheetScrim: string;
   shadow: string;
-  online: string;
+  chamberBg: string;
+  chamberGradient: string;
+  chamberBorder: string;
 }
 
 export interface AppTypography {

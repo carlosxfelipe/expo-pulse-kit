@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   Animated,
+  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -20,15 +21,24 @@ import {
 } from "react-native";
 
 import { testProps, viewTestProps } from "@/constants/test-ids";
-import { useAppTheme } from "@/theme";
+import { useAppTheme, withAlpha } from "@/theme";
 
 import { AppIcon, type AppIconName, AppText } from "@/components/display";
+import { AppInputError } from "./app-input-note";
 import {
   ensureWebAutofillStyle,
   getWebInputProps,
   useWebAutofillDetection,
   webDataAttr,
 } from "./web-autofill";
+
+export function countTextChars(text: string): number {
+  let count = 0;
+  for (const _ of text) {
+    count += 1;
+  }
+  return count;
+}
 
 export interface AppTextFieldProps {
   value?: string;
@@ -49,6 +59,7 @@ export interface AppTextFieldProps {
   multiline?: boolean;
   numberOfLines?: number;
   maxLength?: number;
+  showCount?: boolean;
   borderRadius?: number;
   labelBackgroundColor?: string;
   inputRef?: RefObject<ComponentRef<typeof TextInput> | null>;
@@ -76,6 +87,7 @@ export function AppTextField({
   multiline = false,
   numberOfLines = 1,
   maxLength,
+  showCount = false,
   borderRadius = 14,
   labelBackgroundColor,
   inputRef: externalInputRef,
@@ -123,6 +135,12 @@ export function AppTextField({
   const hasValue = currentValue.length > 0;
   const isFloated = isFocused || hasValue || isAutofilled;
   const hasError = Boolean(errorText);
+  const hasCount = Boolean(showCount && maxLength && maxLength > 0);
+  const charCount = hasCount ? countTextChars(currentValue) : 0;
+  const overLimit =
+    hasCount && maxLength !== undefined && charCount > maxLength;
+  const showError = hasError || overLimit;
+  const accentColor = colors.accent;
 
   const floatAnim = useRef(new Animated.Value(isFloated ? 1 : 0)).current;
 
@@ -134,12 +152,12 @@ export function AppTextField({
     }).start();
   }, [floatAnim, isFloated]);
 
-  const borderColor = hasError
+  const borderColor = showError
     ? colors.error
     : isFocused
-      ? colors.primary
-      : colors.outlineVariant;
-  const borderWidth = isFocused || hasError ? 1.5 : 1;
+      ? accentColor
+      : withAlpha(colors.onSurface, 0.18);
+  const borderWidth = isFocused || showError ? 1.5 : 1;
 
   const restingLeft = prefixIcon ? 40 : 10;
   const floatedLeft = 10;
@@ -157,10 +175,10 @@ export function AppTextField({
     outputRange: [16, 12],
   });
 
-  const labelColor = hasError
+  const labelColor = showError
     ? colors.error
     : isFocused
-      ? colors.primary
+      ? accentColor
       : colors.onSurfaceVariant;
 
   const handleChangeText = (next: string) => {
@@ -262,10 +280,10 @@ export function AppTextField({
               name={prefixIcon}
               size={20}
               color={
-                hasError
+                showError
                   ? colors.error
                   : isFocused
-                    ? colors.primary
+                    ? accentColor
                     : colors.onSurfaceVariant
               }
             />
@@ -281,7 +299,7 @@ export function AppTextField({
           editable={enabled}
           multiline={isMultiline}
           numberOfLines={isMultiline ? numberOfLines : 1}
-          maxLength={maxLength}
+          maxLength={hasCount ? undefined : maxLength}
           keyboardType={keyboardType}
           returnKeyType={returnKeyType}
           autoComplete={autoComplete}
@@ -289,7 +307,9 @@ export function AppTextField({
           onSubmitEditing={onSubmitEditing}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          selectionColor={colors.primary}
+          selectionColor={accentColor}
+          accessibilityState={{ disabled: !enabled }}
+          accessibilityHint={errorText || hintText || undefined}
           {...webInput.props}
           {...testProps(testID, accessibilityLabel ?? label)}
           style={[
@@ -304,16 +324,42 @@ export function AppTextField({
           <View style={styles.suffix}>{effectiveSuffix}</View>
         ) : null}
       </View>
-      {hasError ? (
-        <AppText
-          variant="bodySmall"
-          color="error"
-          testID={testID ? `${testID}_error` : undefined}
-          accessibilityLabel={errorText}
-          style={styles.errorText}
+      {hasError || hasCount ? (
+        <View
+          style={[
+            styles.footerRow,
+            hasCount ? styles.footerRowBetween : undefined,
+          ]}
         >
-          {errorText}
-        </AppText>
+          {hasError && errorText ? (
+            <AppInputError
+              text={errorText}
+              testID={testID ? `${testID}_error` : undefined}
+              style={hasCount ? styles.errorRowFlex : undefined}
+            />
+          ) : hasCount ? (
+            <View style={styles.errorSpacer} />
+          ) : null}
+          {hasCount ? (
+            <View
+              accessible
+              accessibilityLabel={`${charCount} of ${maxLength} characters`}
+              accessibilityLiveRegion={
+                overLimit && Platform.OS === "android" ? "polite" : undefined
+              }
+              style={styles.countWrap}
+            >
+              <AppText
+                variant="bodySmall"
+                weight={overLimit ? "bold" : "regular"}
+                color={overLimit ? "error" : "onSurfaceVariant"}
+                style={styles.countText}
+              >
+                {`${charCount}/${maxLength}`}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -372,8 +418,28 @@ const styles = StyleSheet.create({
   toggleButton: {
     padding: 4,
   },
-  errorText: {
+  footerRow: {
     marginTop: 4,
-    marginLeft: 4,
+    paddingHorizontal: 4,
+  },
+  footerRowBetween: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  errorRowFlex: {
+    flex: 1,
+  },
+  errorSpacer: {
+    flex: 1,
+  },
+  countWrap: {
+    flexShrink: 0,
+  },
+  countText: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontVariant: ["tabular-nums"],
   },
 });

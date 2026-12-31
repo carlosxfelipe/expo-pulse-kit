@@ -115,24 +115,24 @@ export const REQUIRE_AUTH = true;
 
 ## Themes (Light / Dark)
 
-The template supports **Light**, **Dark**, and **System** appearance modes (`ThemeMode`) using the color palette defined in `src/theme/blood-theme.ts`.
+The template supports **Light**, **Dark**, and **System** appearance modes (`ThemeMode`) using the color palette defined in `src/theme/blood-theme.ts` and semantic status tones (`Tone`) in `src/theme/tone.ts`.
 
 **Where to customize:**
 
-- **Colors:** edit `lightColors`, `darkColors`, and `BLOOD_SIM_COLORS` in `src/theme/blood-theme.ts`.
+- **Colors:** edit the palette constants (`BLOOD`, `INK_*`, `PAPER_*`, `ERROR_*`, `SUCCESS_*`, `WARNING_*`, `CHAMBER_*`, etc.) or `lightColors` / `darkColors` in `src/theme/blood-theme.ts`, and semantic tone mappings in `src/theme/tone.ts`.
 - **Default appearance mode in code:** update `useState<ThemeMode>("system")` in `src/theme/theme-mode.tsx` (`"light"`, `"dark"`, or `"system"`).
 - **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) on the **Profile** screen, or call `setThemeMode` from `useThemeMode()`.
 
 ## Components & Screens
 
-- **Screens (`src/app/`):** `login.tsx`, `sheet.tsx` (global native `formSheet` route for `AppBottomSheet` on iOS/Android), `(tabs)/(home)/` (Home), `(tabs)/explore/` (interactive component showcase), and `(tabs)/profile/` (Profile).
+- **Screens (`src/app/`):** `login.tsx`, `bottom-sheet.tsx` (global native `formSheet` route for `AppBottomSheet` on iOS/Android), `(tabs)/(home)/` (Home), `(tabs)/explore/` (interactive component showcase + pushed `detail.tsx` screen), and `(tabs)/profile/` (Profile).
 - **Platform Headers (`src/layouts/native-stack-options.ts`):** `(home)` and `explore` use `useTabStackScreenOptions()` — on iOS, a native `<Stack>` header (`headerLargeTitleEnabled`, `headerTransparent`, Liquid Glass / soft scroll-edge blur) with `contentInsetAdjustmentBehavior="automatic"` on scrollable views, and on Android and Web, a standard `<Stack>` header; `profile` uses a headerless `<Stack>` (`headerShown: false`).
 - **Components (`src/components/`):**
-  - **Controls (`controls/`):** `AppButton`, `AppChip` / `AppChips`, `AppSwitch`, `AppTextField`, and `web-autofill.ts`.
-  - **Display (`display/`):** `AppAvatar`, `AppIcon`, and `AppText`.
+  - **Controls (`controls/`):** `AppButton`, `AppCalendar`, `AppCheckbox`, `AppChip` / `AppChips`, `AppCode`, `AppComboboxSheet`, `AppEditable`, `AppIconButton`, `AppInputError`, `AppRadioGroup`, `AppRating`, `AppSearch`, `AppSelect` / `AppSelectSheet`, `AppSlider`, `AppStepper`, `AppSwitch`, `AppTextField` (`countTextChars`), and `web-autofill.ts`.
+  - **Display (`display/`):** `AppAvatar`, `AppBadge` / `AppBadgeCount`, `AppIcon`, `AppSteps`, and `AppText`.
   - **Features (`features/`):** `BloodAnimation`.
-  - **Feedback (`feedback/`):** `AppProgressBar`, `AppSkeleton` (`AppSkeletonGroup`, `AppSkeletonText`), and `AppToast`.
-  - **Layout (`layout/`):** `AppBottomSheet`, `AppCard`, `AppItem` / `AppItemSwitch`, `KeyboardAvoidingScrollView`, and `WebPhoneFrame` / `WebPhoneInsets`.
+  - **Feedback (`feedback/`):** `AppBanner`, `AppEmptyState`, `AppProgressBar`, `AppSkeleton` (`AppSkeletonGroup`, `AppSkeletonText`), and `AppToast`.
+  - **Layout (`layout/`):** `AppAccordion`, `AppBottomSheet`, `AppCard` (`AppCardButton`, `AppCardHeader`, `AppCardFooter`), `AppDialog`, `AppDivider`, `AppItem` / `AppItemSwitch` / `AppItemValue` / `AppItemText`, `AppMenuSheet`, `AppSortable`, `AppTabs`, `KeyboardAvoidingScrollView`, and `WebPhoneFrame` / `WebPhoneInsets`.
 
 ## E2E Testing with Maestro
 
@@ -149,7 +149,7 @@ Since targeting the web is not the primary focus of most React Native projects, 
 - **Autofill handling (`src/components/controls/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
 - **Hover & cursor states (`AppButton`):** adds subtle hover feedback and appropriate pointer/disabled cursors on desktop browsers.
 - **JS Tabs fallback (`src/app/(tabs)/_layout.tsx`):** renders the standard Expo Router `Tabs` layout on Web (and on mobile if you disable the native tab bars).
-- **Bottom Sheet web overlay (`src/components/layout/app-bottom-sheet.web.tsx`):** renders a dimmed backdrop, border, grabber, and drag gesture inside `#app` on Web, while iOS and Android present the native `formSheet` route (`src/app/sheet.tsx`).
+- **Bottom Sheet web overlay (`src/components/layout/app-bottom-sheet.web.tsx`):** renders a dimmed backdrop, border, grabber, and drag gesture inside `#app` on Web, while iOS and Android present the native `formSheet` route (`src/app/bottom-sheet.tsx`).
 - **Web build & static hosting (`app.json`):** `web.output` defaults to `"server"` (SSR), so `npx expo export --platform web` generates `dist/client/` and `dist/server/` (requiring a server adapter such as `expo-server/adapter/netlify` on Netlify). If you do not need API routes (`+api.ts`) or per-request SSR, you can switch `web.output` to `"static"` and publish `dist/` directly on static hosts like Netlify without losing any of the template's visual features.
 
 ## Recommended scripts

@@ -7,7 +7,6 @@ export interface NativeSheetEntry {
   half: boolean;
   grabber: boolean;
   closeLabel: string;
-  dark?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;

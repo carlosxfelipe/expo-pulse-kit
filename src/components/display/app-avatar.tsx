@@ -2,7 +2,7 @@ import { Image, type ImageSource } from "expo-image";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 
 import { leafTestProps, viewTestProps } from "@/constants/test-ids";
-import { BloodDarkTheme, BloodLightTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 
 import { AppIcon, type AppIconName } from "./app-icon";
 import { AppText } from "./app-text";
@@ -15,7 +15,6 @@ export interface AppAvatarProps {
   iconSize?: number;
   backgroundColor?: string;
   textColor?: string;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -50,18 +49,11 @@ export function AppAvatar({
   iconSize,
   backgroundColor,
   textColor,
-  dark,
   style,
   testID,
   accessibilityLabel,
 }: AppAvatarProps) {
-  const theme = useAppTheme();
-  const colors =
-    dark === undefined
-      ? theme.colors
-      : dark
-        ? BloodDarkTheme.colors
-        : BloodLightTheme.colors;
+  const { colors } = useAppTheme();
 
   const bg = backgroundColor ?? colors.surfaceContainerHigh;
   const fg = textColor ?? colors.onSurface;

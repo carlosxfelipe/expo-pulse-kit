@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  Platform,
   Pressable,
   type StyleProp,
   StyleSheet,
@@ -10,12 +11,7 @@ import {
 import { AppSwitch } from "@/components/controls";
 import { AppIcon, AppText } from "@/components/display";
 import { testProps } from "@/constants/test-ids";
-import {
-  BloodDarkTheme,
-  BloodLightTheme,
-  useAppTheme,
-  withAlpha,
-} from "@/theme";
+import { useAppTheme, withAlpha } from "@/theme";
 
 export interface AppItemProps {
   title: string;
@@ -24,7 +20,6 @@ export interface AppItemProps {
   paddingHorizontal?: number;
   paddingVertical?: number;
   disabled?: boolean;
-  dark?: boolean;
   right?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -38,7 +33,6 @@ export interface AppItemValueProps {
   paddingHorizontal?: number;
   paddingVertical?: number;
   disabled?: boolean;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -50,7 +44,6 @@ export interface AppItemTextProps {
   paddingHorizontal?: number;
   paddingVertical?: number;
   disabled?: boolean;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -61,24 +54,14 @@ export interface AppItemSwitchProps {
   detail?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
+  tint?: string;
   paddingHorizontal?: number;
   paddingVertical?: number;
   disabled?: boolean;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   switchTestID?: string;
   accessibilityLabel?: string;
-}
-
-function useResolvedItemInk(dark?: boolean): string {
-  const theme = useAppTheme();
-  if (dark === undefined) {
-    return theme.colors.onSurface;
-  }
-  return dark
-    ? BloodDarkTheme.colors.onSurface
-    : BloodLightTheme.colors.onSurface;
 }
 
 function ItemTexts({
@@ -133,13 +116,13 @@ export function AppItem({
   paddingHorizontal = 16,
   paddingVertical = 12,
   disabled = false,
-  dark,
   right,
   style,
   testID,
   accessibilityLabel,
 }: AppItemProps) {
-  const ink = useResolvedItemInk(dark);
+  const { colors } = useAppTheme();
+  const ink = colors.onSurface;
   const label = accessibilityLabel ?? (detail ? `${title}, ${detail}` : title);
 
   return (
@@ -180,12 +163,12 @@ export function AppItemValue({
   paddingHorizontal = 16,
   paddingVertical = 12,
   disabled = false,
-  dark,
   style,
   testID,
   accessibilityLabel,
 }: AppItemValueProps) {
-  const ink = useResolvedItemInk(dark);
+  const { colors } = useAppTheme();
+  const ink = colors.onSurface;
   const label = accessibilityLabel ?? `${title}, ${value}`;
 
   return (
@@ -222,12 +205,12 @@ export function AppItemText({
   paddingHorizontal = 16,
   paddingVertical = 12,
   disabled = false,
-  dark,
   style,
   testID,
   accessibilityLabel,
 }: AppItemTextProps) {
-  const ink = useResolvedItemInk(dark);
+  const { colors } = useAppTheme();
+  const ink = colors.onSurface;
   const label = accessibilityLabel ?? `${title}, ${value}`;
 
   return (
@@ -258,16 +241,17 @@ export function AppItemSwitch({
   detail,
   value,
   onValueChange,
+  tint,
   paddingHorizontal = 16,
   paddingVertical = 12,
   disabled = false,
-  dark,
   style,
   testID,
   switchTestID,
   accessibilityLabel,
 }: AppItemSwitchProps) {
-  const ink = useResolvedItemInk(dark);
+  const { colors } = useAppTheme();
+  const ink = colors.onSurface;
   const resolvedLabel = accessibilityLabel ?? title;
 
   return (
@@ -276,6 +260,7 @@ export function AppItemSwitch({
       disabled={disabled}
       accessibilityRole="switch"
       accessibilityState={{ checked: value, disabled }}
+      accessibilityLiveRegion={Platform.OS === "android" ? "polite" : undefined}
       accessibilityHint={detail}
       {...testProps(testID, resolvedLabel)}
       style={({ pressed }) => [
@@ -299,6 +284,7 @@ export function AppItemSwitch({
         <AppSwitch
           value={value}
           onValueChange={onValueChange}
+          tint={tint}
           disabled={disabled}
           testID={switchTestID}
           accessibilityLabel={resolvedLabel}

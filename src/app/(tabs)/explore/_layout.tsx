@@ -8,6 +8,10 @@ export default function ExploreLayout() {
   return (
     <Stack screenOptions={screenOptions}>
       <Stack.Screen name="index" options={{ title: "Explore" }} />
+      <Stack.Screen
+        name="detail"
+        options={{ title: "Detail", headerLargeTitleEnabled: false }}
+      />
     </Stack>
   );
 }

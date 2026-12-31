@@ -100,7 +100,7 @@ function RootNavigator() {
           <Stack.Screen name="login" />
         </Stack.Protected>
         <Stack.Screen
-          name="sheet"
+          name="bottom-sheet"
           options={{
             presentation: "formSheet",
             headerShown: false,

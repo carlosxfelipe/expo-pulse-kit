@@ -9,13 +9,7 @@ import {
 
 import { AppIcon, type AppIconName, AppText } from "@/components/display";
 import { viewTestProps } from "@/constants/test-ids";
-import {
-  BloodDarkTheme,
-  BloodLightTheme,
-  type Tone,
-  toneFromColors,
-  useAppTheme,
-} from "@/theme";
+import { type Tone, toneFromColors, useAppTheme } from "@/theme";
 
 const BANNER_ICONS: Record<Tone, AppIconName> = {
   neutral: "info",
@@ -29,7 +23,6 @@ export interface AppBannerProps {
   text?: string;
   kind?: Tone;
   icon?: AppIconName;
-  dark?: boolean;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -44,20 +37,13 @@ export function AppBanner({
   text,
   kind = "neutral",
   icon,
-  dark,
   children,
   style,
   testID,
 }: AppBannerProps) {
-  const theme = useAppTheme();
+  const { colors } = useAppTheme();
   const { fontScale } = useWindowDimensions();
 
-  const colors =
-    dark === undefined
-      ? theme.colors
-      : dark
-        ? BloodDarkTheme.colors
-        : BloodLightTheme.colors;
   const toneColors = toneFromColors(kind, colors);
   const iconName = icon ?? BANNER_ICONS[kind];
   const hasText = Boolean(text && text.length > 0);

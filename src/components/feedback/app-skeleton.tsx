@@ -16,7 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { testProps, viewTestProps } from "@/constants/test-ids";
-import { BloodDarkTheme, BloodLightTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 
 export interface AppSkeletonGroupProps {
   label?: string;
@@ -29,14 +29,12 @@ export interface AppSkeletonProps {
   width?: DimensionValue;
   height?: number;
   radius?: number;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
 export interface AppSkeletonTextProps {
   lines?: number;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -70,17 +68,10 @@ export function AppSkeleton({
   width,
   height,
   radius = 6,
-  dark,
   style,
   testID,
 }: AppSkeletonProps) {
-  const theme = useAppTheme();
-  const colors =
-    dark === undefined
-      ? theme.colors
-      : dark
-        ? BloodDarkTheme.colors
-        : BloodLightTheme.colors;
+  const { colors } = useAppTheme();
 
   const opacity = useSharedValue(0.1);
 
@@ -119,7 +110,6 @@ export function AppSkeleton({
  */
 export function AppSkeletonText({
   lines = 2,
-  dark,
   style,
   testID,
 }: AppSkeletonTextProps) {
@@ -132,7 +122,6 @@ export function AppSkeletonText({
         return (
           <AppSkeleton
             key={index}
-            dark={dark}
             height={12 * fontScale}
             width={isLastShortLine ? "60%" : undefined}
             style={{ marginVertical: 4.5 * fontScale }}

@@ -13,24 +13,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppIcon, AppText } from "@/components/display";
 import { testProps } from "@/constants/test-ids";
-import { BloodDarkTheme, BloodLightTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 
-export function useResolvedSheetPalette(dark?: boolean) {
-  const theme = useAppTheme();
-  const resolvedDark = dark ?? theme.isDark;
-  const colors =
-    dark === undefined
-      ? theme.colors
-      : dark
-        ? BloodDarkTheme.colors
-        : BloodLightTheme.colors;
+export function useSheetPalette() {
+  const { colors } = useAppTheme();
 
   return {
-    resolvedDark,
     colors,
     ink: colors.onSurface,
     panelBg: colors.surfaceContainerLow,
     pillBg: colors.surfaceContainerHigh,
+    scrimBg: colors.sheetScrim,
   };
 }
 

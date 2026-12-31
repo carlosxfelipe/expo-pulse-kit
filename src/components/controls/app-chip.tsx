@@ -10,7 +10,7 @@ import {
 
 import { AppIcon, type AppIconName, AppText } from "@/components/display";
 import { testProps } from "@/constants/test-ids";
-import { BloodDarkTheme, BloodLightTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 
 export interface AppChipsProps {
   children: ReactNode;
@@ -24,7 +24,6 @@ export interface AppChipProps {
   icon?: AppIconName;
   disabled?: boolean;
   tint?: string;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -49,18 +48,11 @@ export function AppChip({
   icon,
   disabled = false,
   tint,
-  dark,
   style,
   testID,
   accessibilityLabel,
 }: AppChipProps) {
-  const theme = useAppTheme();
-  const colors =
-    dark === undefined
-      ? theme.colors
-      : dark
-        ? BloodDarkTheme.colors
-        : BloodLightTheme.colors;
+  const { colors } = useAppTheme();
 
   const activeTint = tint ?? colors.primary;
   const bg = selected ? activeTint : colors.surfaceContainerHigh;

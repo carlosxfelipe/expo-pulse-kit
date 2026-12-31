@@ -7,7 +7,7 @@ import {
   isActiveSheetOwner,
   presentOrUpdateNativeSheet,
   requestOwnerDismiss,
-} from "./sheet-store";
+} from "./app-bottom-sheet-store";
 
 export interface AppBottomSheetProps {
   visible: boolean;
@@ -16,7 +16,6 @@ export interface AppBottomSheetProps {
   half?: boolean;
   grabber?: boolean;
   closeLabel?: string;
-  dark?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -36,7 +35,6 @@ export function AppBottomSheet({
   half = true,
   grabber = true,
   closeLabel = "Close",
-  dark,
   children,
   style,
   testID,
@@ -56,7 +54,6 @@ export function AppBottomSheet({
         half,
         grabber,
         closeLabel,
-        dark,
         children,
         style,
         testID,
@@ -65,7 +62,7 @@ export function AppBottomSheet({
       });
 
       if (shouldPush) {
-        router.push("/sheet" as RelativePathString);
+        router.push("/bottom-sheet" as RelativePathString);
       }
       return;
     }
@@ -77,7 +74,6 @@ export function AppBottomSheet({
     children,
     closeButtonTestID,
     closeLabel,
-    dark,
     grabber,
     half,
     id,

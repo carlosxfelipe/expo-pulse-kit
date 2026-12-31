@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/display";
 import { testProps } from "@/constants/test-ids";
-import { BloodDarkTheme, BloodLightTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 
 const SNAPPY = { stiffness: 420, damping: 32, mass: 1 } as const;
 const EXIT_DURATION_MS = 160;
@@ -27,7 +27,6 @@ export interface AppToastProps {
   message?: string | null;
   onDismiss: () => void;
   durationMs?: number;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -40,20 +39,12 @@ export function AppToast({
   message,
   onDismiss,
   durationMs,
-  dark,
   style,
   testID,
 }: AppToastProps) {
-  const theme = useAppTheme();
+  const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-
-  const colors =
-    dark === undefined
-      ? theme.colors
-      : dark
-        ? BloodDarkTheme.colors
-        : BloodLightTheme.colors;
 
   const activeText = message?.trim() ? message : "";
   const isVisible = activeText.length > 0;

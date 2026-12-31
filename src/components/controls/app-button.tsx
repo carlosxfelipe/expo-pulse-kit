@@ -9,7 +9,7 @@ import {
 } from "react-native";
 
 import { testProps } from "@/constants/test-ids";
-import { useAppTheme } from "@/theme";
+import { useAppTheme, withAlpha } from "@/theme";
 
 import { AppIcon, type AppIconName, AppText } from "@/components/display";
 
@@ -32,7 +32,7 @@ function getButtonOpacity({
   isTransparentVariant: boolean;
 }): number {
   if (isDisabled) return 0.5;
-  if (isPressed) return 0.82;
+  if (isPressed) return 0.78;
   if (isHovered && !isTransparentVariant) return 0.9;
   return 1;
 }
@@ -46,6 +46,7 @@ export interface AppButtonProps {
   isDisabled?: boolean;
   isLoading?: boolean;
   fullWidth?: boolean;
+  flex?: number;
   height?: number;
   borderRadius?: number;
   style?: StyleProp<ViewStyle>;
@@ -62,16 +63,18 @@ export function AppButton({
   isDisabled = false,
   isLoading = false,
   fullWidth = false,
+  flex,
   height = 48,
   borderRadius = 14,
   style,
   testID,
   accessibilityLabel,
 }: AppButtonProps) {
-  const { colors, isDark } = useAppTheme();
+  const { colors } = useAppTheme();
   const blocked = isDisabled || isLoading;
   const isTransparentVariant = variant === "outlined" || variant === "text";
-  const transparentAccent = isDark ? colors.inversePrimary : colors.primary;
+  const transparentAccent = colors.accent;
+  const outlinedBorder = withAlpha(colors.onSurface, 0.18);
   const webCursor = getWebCursor(blocked);
 
   const { backgroundColor, foregroundColor, borderColor } = (() => {
@@ -79,11 +82,10 @@ export function AppButton({
       return {
         backgroundColor:
           variant === "filled" || variant === "tonal"
-            ? colors.surfaceContainerHighest
+            ? colors.buttonDisabled
             : "transparent",
-        foregroundColor: colors.onSurfaceVariant,
-        borderColor:
-          variant === "outlined" ? colors.outlineVariant : "transparent",
+        foregroundColor: withAlpha(colors.onSurface, 0.55),
+        borderColor: variant === "outlined" ? outlinedBorder : "transparent",
       };
     }
 
@@ -104,7 +106,7 @@ export function AppButton({
         return {
           backgroundColor: "transparent",
           foregroundColor: transparentAccent,
-          borderColor: colors.outlineVariant,
+          borderColor: outlinedBorder,
         };
       case "text":
         return {
@@ -130,6 +132,7 @@ export function AppButton({
         return [
           styles.base,
           {
+            flex,
             minHeight: height,
             borderRadius,
             backgroundColor:
@@ -147,6 +150,7 @@ export function AppButton({
             }),
             cursor: webCursor,
           },
+          isPressed && styles.pressed,
           style,
         ];
       }}
@@ -159,7 +163,7 @@ export function AppButton({
           ]}
         >
           {leftIcon ? (
-            <AppIcon name={leftIcon} size={18} color={foregroundColor} />
+            <AppIcon name={leftIcon} size={16} color={foregroundColor} />
           ) : null}
           <AppText
             variant="labelLarge"
@@ -169,7 +173,7 @@ export function AppButton({
             {label}
           </AppText>
           {rightIcon ? (
-            <AppIcon name={rightIcon} size={18} color={foregroundColor} />
+            <AppIcon name={rightIcon} size={16} color={foregroundColor} />
           ) : null}
         </View>
         {isLoading ? (
@@ -187,6 +191,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     justifyContent: "center",
     alignItems: "center",
+  },
+  pressed: {
+    transform: [{ scale: 0.97 }],
   },
   contentWrapper: {
     position: "relative",

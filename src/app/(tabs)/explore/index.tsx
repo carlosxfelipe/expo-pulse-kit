@@ -1,6 +1,7 @@
-import { router, useIsFocused } from "expo-router";
+import { type RelativePathString, router, useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
+  Alert,
   Platform,
   Pressable,
   StyleSheet,
@@ -10,18 +11,32 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
+  AppAccordion,
   AppAvatar,
+  AppBadge,
+  AppBadgeCount,
   AppBanner,
   AppBottomSheet,
   AppButton,
+  AppCalendar,
   AppCard,
   AppCardButton,
   AppCardFooter,
   AppCardHeader,
   AppCardText,
   AppCardTitle,
+  AppCheckbox,
+  type AppCheckState,
   AppChip,
   AppChips,
+  AppCode,
+  AppComboboxSheet,
+  type AppDay,
+  AppDialog,
+  AppDivider,
+  AppEditable,
+  type AppEditValue,
+  AppEmptyState,
   AppIcon,
   AppIconButton,
   type AppIconName,
@@ -29,15 +44,31 @@ import {
   AppItemSwitch,
   AppItemText,
   AppItemValue,
+  AppMenuSheet,
+  type AppMenuItem,
   AppProgressBar,
+  AppRadioGroup,
+  type AppRadioOption,
+  AppRating,
+  AppSearch,
+  AppSelect,
+  AppSelectSheet,
   AppSkeleton,
   AppSkeletonGroup,
   AppSkeletonText,
+  AppSlider,
+  AppSortable,
+  type AppSortableRow,
+  AppStepper,
+  AppSteps,
   AppSwitch,
+  AppTabs,
   AppText,
   AppTextField,
   AppToast,
   BloodAnimation,
+  dayWeekday,
+  formatDayText,
   KeyboardAvoidingScrollView,
 } from "@/components";
 import { testIds, viewTestProps } from "@/constants/test-ids";
@@ -47,6 +78,59 @@ import {
   useThemeMode,
   withAlpha,
 } from "@/theme";
+
+const SYNC_OPTIONS: readonly AppRadioOption[] = [
+  { title: "Real-time", detail: "Push updates immediately" },
+  { title: "Battery saver", detail: "Sync every 15 minutes" },
+  { title: "Enterprise sync", detail: "Managed devices only", disabled: true },
+];
+
+const REGION_OPTIONS: readonly AppRadioOption[] = [
+  { title: "Primary" },
+  { title: "Secondary" },
+];
+
+const QUALITY_OPTIONS = ["Low", "Medium", "High"] as const;
+const SELECT_REGION_OPTIONS = ["US East", "EU West", "SA East"] as const;
+
+const POKEMON_LIST = [
+  "#001 Bulbasaur",
+  "#004 Charmander",
+  "#007 Squirtle",
+  "#025 Pikachu",
+  "#133 Eevee",
+] as const;
+
+const CITIES = [
+  "São Paulo",
+  "Rio de Janeiro",
+  "Belo Horizonte",
+  "Curitiba",
+  "Porto Alegre",
+  "Florianópolis",
+  "Fortaleza",
+  "Salvador",
+  "Recife",
+] as const;
+
+const STEP_TITLES = ["Address", "Payment", "Review"] as const;
+const TAB_TITLES = ["Overview", "Queue", "Logs", "Locked"] as const;
+
+const INITIAL_SORTABLE_ROWS: AppSortableRow[] = [
+  { id: "a", title: "Checkpoint A", subtitle: "Start of loop" },
+  { id: "b", title: "Checkpoint B", subtitle: "Midpoint" },
+  { id: "c", title: "Checkpoint C", subtitle: "Finish" },
+];
+
+const MENU_ITEMS: readonly AppMenuItem[] = [
+  { title: "Edit", icon: "pencil" },
+  { title: "Share", icon: "share" },
+  { title: "Archive", icon: "inbox", disabled: true },
+  { title: "Delete", icon: "trash", danger: true },
+];
+
+const CALENDAR_FIRST: AppDay = { year: 2026, month: 1, day: 1 };
+const CALENDAR_LAST: AppDay = { year: 2027, month: 12, day: 31 };
 
 const EXPLORE_ICONS: readonly AppIconName[] = [
   "house",
@@ -89,6 +173,14 @@ const EXPLORE_ICONS: readonly AppIconName[] = [
   "trash",
   "calendar",
   "clock",
+  "info",
+  "circle-check",
+  "triangle-alert",
+  "circle-alert",
+  "inbox",
+  "pencil",
+  "ellipsis",
+  "grip-vertical",
 ];
 
 function SectionTitle({ title }: { title: string }) {
@@ -173,7 +265,7 @@ function ExploreButtonsSection({
       <View style={styles.itemGap12} />
       <AppButton
         label="Full Width Button"
-        leftIcon="circle-check"
+        leftIcon="check"
         fullWidth
         onPress={() => {}}
         testID={testIds.explore.fullWidthButton}
@@ -260,9 +352,237 @@ function ExploreSwitchSection({
   );
 }
 
+function ExploreCheckboxSection({
+  offline,
+  onOfflineChange,
+  triState,
+  onTriStateChange,
+  consent,
+  onConsentChange,
+}: {
+  offline: boolean;
+  onOfflineChange: (checked: boolean) => void;
+  triState: AppCheckState;
+  onTriStateChange: (next: AppCheckState) => void;
+  consent: boolean;
+  onConsentChange: (checked: boolean) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Checkbox" />
+      <AppCard paddingVertical={8} paddingHorizontal={16} gap={0}>
+        <AppCheckbox
+          label="Enable offline queue"
+          checked={offline}
+          onChange={onOfflineChange}
+          testID={testIds.explore.checkboxOffline}
+        />
+        <AppDivider />
+        <AppCheckbox
+          label="Select all features (tri-state)"
+          check={triState}
+          onChange={() =>
+            onTriStateChange(
+              triState === "off" ? "part" : triState === "part" ? "on" : "off",
+            )
+          }
+          testID={testIds.explore.checkboxPartial}
+        />
+        <AppDivider />
+        <AppCheckbox
+          label="Required consent"
+          checked={consent}
+          error={consent ? undefined : "Accept to continue"}
+          onChange={onConsentChange}
+          testID={testIds.explore.checkboxRequired}
+        />
+        <AppDivider />
+        <AppCheckbox
+          label="Locked option"
+          checked
+          disabled
+          onChange={() => {}}
+          testID={testIds.explore.checkboxLocked}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreRadioSection({
+  syncIndex,
+  onSyncChange,
+  regionIndex,
+  onRegionChange,
+}: {
+  syncIndex: number;
+  onSyncChange: (index: number) => void;
+  regionIndex: number | null;
+  onRegionChange: (index: number) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Radio" />
+      <AppCard paddingTop={16} paddingBottom={4} gap={0}>
+        <AppRadioGroup
+          label="Sync frequency"
+          options={SYNC_OPTIONS}
+          value={syncIndex}
+          onChange={onSyncChange}
+          testID={testIds.explore.radioSync}
+        />
+      </AppCard>
+      <View style={styles.itemGap12} />
+      <AppCard paddingTop={16} paddingBottom={4} gap={0}>
+        <AppRadioGroup
+          label="Fallback region"
+          options={REGION_OPTIONS}
+          value={regionIndex}
+          error={regionIndex === null ? "Select a region" : undefined}
+          onChange={onRegionChange}
+          testID={testIds.explore.radioRegion}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreStepperSection({
+  retries,
+  onRetriesChange,
+}: {
+  retries: number;
+  onRetriesChange: (value: number) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Stepper" />
+      <AppCard paddingVertical={8} paddingHorizontal={16} gap={0}>
+        <AppStepper
+          label="Retry attempts"
+          value={retries}
+          min={1}
+          max={5}
+          onChange={onRetriesChange}
+          testID={testIds.explore.stepperRetries}
+        />
+        <AppDivider />
+        <AppStepper
+          label="Disabled stepper"
+          value={2}
+          min={1}
+          max={5}
+          disabled
+          onChange={() => {}}
+          testID={testIds.explore.stepperLocked}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreSelectSection({
+  qualityIndex,
+  onOpenQuality,
+  regionIndex,
+  onOpenRegion,
+}: {
+  qualityIndex: number | null;
+  onOpenQuality: () => void;
+  regionIndex: number | null;
+  onOpenRegion: () => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Select" />
+      <AppSelect
+        label="Stream quality"
+        value={qualityIndex === null ? "" : QUALITY_OPTIONS[qualityIndex]}
+        hint="Choose quality"
+        onPress={onOpenQuality}
+        testID={testIds.explore.selectQuality}
+      />
+      <View style={styles.itemGap14} />
+      <AppSelect
+        label="Fallback region"
+        value={
+          regionIndex === null ? "" : SELECT_REGION_OPTIONS[regionIndex]
+        }
+        hint="Choose region"
+        error={regionIndex === null ? "Please select a region" : undefined}
+        onPress={onOpenRegion}
+        testID={testIds.explore.selectRegion}
+      />
+      <View style={styles.itemGap14} />
+      <AppSelect
+        label="Preset tier"
+        value="Standard"
+        disabled
+        onPress={() => {}}
+        testID={testIds.explore.selectDisabled}
+      />
+    </>
+  );
+}
+
+function ExploreSearchSection({
+  query,
+  onQueryChange,
+}: {
+  query: string;
+  onQueryChange: (text: string) => void;
+}) {
+  const normalized = query.trim().toLowerCase();
+  const filtered = POKEMON_LIST.filter((entry) =>
+    entry.toLowerCase().includes(normalized),
+  );
+
+  return (
+    <>
+      <SectionTitle title="Search" />
+      <AppSearch
+        label="Search Pokémon"
+        value={query}
+        onChangeText={onQueryChange}
+        testID={testIds.explore.searchInput}
+      />
+      <View style={styles.itemGap12} />
+      <AppCard bordered padding={0} gap={0}>
+        {filtered.length === 0 ? (
+          <View style={styles.searchRow}>
+            <AppText variant="bodyMedium" color="muted">
+              No Pokémon found
+            </AppText>
+          </View>
+        ) : (
+          filtered.map((entry, idx) => (
+            <View key={entry}>
+              {idx > 0 ? <AppDivider /> : null}
+              <View style={styles.searchRow}>
+                <AppText variant="bodyMedium">{entry}</AppText>
+              </View>
+            </View>
+          ))
+        )}
+      </AppCard>
+      <View style={styles.itemGap14} />
+      <AppSearch
+        label="Search disabled"
+        value=""
+        disabled
+        onChangeText={() => {}}
+        testID={testIds.explore.searchDisabledInput}
+      />
+    </>
+  );
+}
+
 function ExploreTextFieldSection() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("invalid-email");
+  const [notes, setNotes] = useState("");
+  const emailError = email.includes("@") ? "" : "Enter a valid email address";
 
   return (
     <>
@@ -272,7 +592,7 @@ function ExploreTextFieldSection() {
         onChangeText={setUsername}
         label="Username"
         hintText="Enter your handle"
-        prefixIcon="at-sign"
+        prefixIcon="user"
         autoCapitalize="none"
         testID={testIds.explore.usernameInput}
       />
@@ -285,6 +605,283 @@ function ExploreTextFieldSection() {
         obscureText
         enableVisibilityToggle
         testID={testIds.explore.passwordInput}
+      />
+      <View style={styles.itemGap14} />
+      <AppTextField
+        value={email}
+        onChangeText={setEmail}
+        label="Email"
+        hintText="you@example.com"
+        errorText={emailError}
+        prefixIcon="mail"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        testID={testIds.explore.emailInput}
+      />
+      <View style={styles.itemGap14} />
+      <AppTextField
+        value={notes}
+        onChangeText={setNotes}
+        label="Notes (multiline)"
+        hintText="Write route notes..."
+        multiline
+        maxLength={140}
+        showCount
+        testID={testIds.explore.notesInput}
+      />
+      <View style={styles.itemGap14} />
+      <AppTextField
+        value="@carlosxfelipe"
+        label="Locked handle"
+        prefixIcon="lock"
+        enabled={false}
+        testID={testIds.explore.lockedHandleInput}
+      />
+    </>
+  );
+}
+
+function ExploreCodeSection({
+  code,
+  onCodeChange,
+  pin,
+  onPinChange,
+}: {
+  code: string;
+  onCodeChange: (digits: string) => void;
+  pin: string;
+  onPinChange: (digits: string) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Code (OTP)" />
+      <AppCard gap={0}>
+        <AppCode
+          label="Verification code"
+          value={code}
+          onChangeText={onCodeChange}
+          length={4}
+          testID={testIds.explore.codeOtp}
+        />
+        <View style={styles.itemGap12} />
+        <AppDivider />
+        <View style={styles.itemGap12} />
+        <AppCode
+          label="Security PIN"
+          value={pin}
+          onChangeText={onPinChange}
+          length={4}
+          error="Code expired"
+          testID={testIds.explore.codeOtpError}
+        />
+        <View style={styles.itemGap12} />
+        <AppDivider />
+        <View style={styles.itemGap12} />
+        <AppCode
+          label="Locked code"
+          value="9042"
+          onChangeText={() => {}}
+          length={4}
+          disabled
+          testID={testIds.explore.codeOtpLocked}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreEditableSection({
+  titleEdit,
+  onTitleChange,
+  uniqueEdit,
+  onUniqueChange,
+}: {
+  titleEdit: AppEditValue;
+  onTitleChange: (next: AppEditValue) => void;
+  uniqueEdit: AppEditValue;
+  onUniqueChange: (next: AppEditValue) => void;
+}) {
+  const titleError =
+    (titleEdit.draft ?? titleEdit.text).trim().length === 0
+      ? "Route name cannot be empty"
+      : undefined;
+  const uniqueError =
+    (uniqueEdit.draft ?? uniqueEdit.text).trim() === "Sunset Trail"
+      ? "Name already in use"
+      : undefined;
+
+  return (
+    <>
+      <SectionTitle title="Editable" />
+      <AppCard gap={12}>
+        <AppText variant="bodySmall" color="muted">
+          Tap a title to edit inline; clear it to test validation & undo.
+        </AppText>
+        <AppEditable
+          label="Route name"
+          value={titleEdit}
+          error={titleError}
+          onChange={onTitleChange}
+          testID={testIds.explore.editableTitle}
+        />
+        <AppDivider />
+        <AppEditable
+          label="Unique route name"
+          value={uniqueEdit}
+          error={uniqueError}
+          onChange={onUniqueChange}
+          testID={testIds.explore.editableTaken}
+        />
+        <AppDivider />
+        <AppEditable
+          label="Locked label"
+          value={{ text: "Read-only title", draft: null }}
+          disabled
+          onChange={() => {}}
+          testID={testIds.explore.editableLocked}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreRatingSection({
+  rating,
+  onRatingChange,
+  requiredRating,
+  onRequiredRatingChange,
+}: {
+  rating: number;
+  onRatingChange: (stars: number) => void;
+  requiredRating: number;
+  onRequiredRatingChange: (stars: number) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Rating" />
+      <AppCard gap={0}>
+        <AppRating
+          label="Route rating"
+          value={rating}
+          onChange={onRatingChange}
+          testID={testIds.explore.ratingScore}
+        />
+        <View style={styles.itemGap12} />
+        <AppDivider />
+        <View style={styles.itemGap12} />
+        <AppRating
+          label="Required rating"
+          value={requiredRating}
+          error={requiredRating === 0 ? "Select a rating" : undefined}
+          onChange={onRequiredRatingChange}
+          testID={testIds.explore.ratingError}
+        />
+        <View style={styles.itemGap12} />
+        <AppDivider />
+        <View style={styles.itemGap12} />
+        <AppRating
+          label="Locked rating"
+          value={4}
+          disabled
+          onChange={() => {}}
+          testID={testIds.explore.ratingLocked}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreSliderSection({
+  zoom,
+  onZoomChange,
+}: {
+  zoom: number;
+  onZoomChange: (value: number) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Slider" />
+      <AppCard gap={0}>
+        <AppSlider
+          label="Map zoom"
+          shown={`${zoom}%`}
+          value={zoom}
+          min={0}
+          max={100}
+          step={5}
+          onChange={onZoomChange}
+          testID={testIds.explore.sliderZoom}
+        />
+        <View style={styles.itemGap12} />
+        <AppDivider />
+        <View style={styles.itemGap12} />
+        <AppSlider
+          label="Locked zoom"
+          shown="60%"
+          value={60}
+          min={0}
+          max={100}
+          step={5}
+          disabled
+          onChange={() => {}}
+          testID={testIds.explore.sliderLocked}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreCalendarSection({
+  month,
+  picked,
+  onTurnMonth,
+  onPickDay,
+}: {
+  month: AppDay;
+  picked: AppDay | null;
+  onTurnMonth: (next: AppDay) => void;
+  onPickDay: (day: AppDay) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Calendar" />
+      <AppCard gap={12}>
+        <AppCalendar
+          month={month}
+          picked={picked}
+          first={CALENDAR_FIRST}
+          last={CALENDAR_LAST}
+          isDayOpen={(day) => dayWeekday(day) !== 0}
+          onTurnMonth={onTurnMonth}
+          onPickDay={onPickDay}
+          testID={testIds.explore.calendar}
+        />
+        {picked ? (
+          <AppText variant="bodySmall" color="muted">
+            {`Selected: ${formatDayText(picked)}`}
+          </AppText>
+        ) : null}
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreComboboxSection({
+  cityIndex,
+  onOpenCity,
+}: {
+  cityIndex: number | null;
+  onOpenCity: () => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Combobox" />
+      <AppSelect
+        label="Destination city"
+        value={cityIndex === null ? "" : CITIES[cityIndex]}
+        hint="Search cities"
+        onPress={onOpenCity}
+        testID={testIds.explore.comboboxCity}
       />
     </>
   );
@@ -315,6 +912,48 @@ function ExploreProgressBarSection({
             height={40}
             onPress={onAdvance}
             testID={testIds.explore.progressStepButton}
+          />
+        </View>
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreStepsSection({
+  currentStep,
+  onBack,
+  onNext,
+}: {
+  currentStep: number;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Steps" />
+      <AppCard gap={14}>
+        <AppSteps
+          titles={STEP_TITLES}
+          current={currentStep}
+          testID={testIds.explore.stepsFlow}
+        />
+        <View style={styles.stepsButtons}>
+          <AppButton
+            label="Back"
+            variant="outlined"
+            height={40}
+            flex={1}
+            isDisabled={currentStep <= 1}
+            onPress={onBack}
+            testID={testIds.explore.stepsBackButton}
+          />
+          <AppButton
+            label={currentStep >= STEP_TITLES.length ? "Reset" : "Next"}
+            variant="filled"
+            height={40}
+            flex={1}
+            onPress={onNext}
+            testID={testIds.explore.stepsNextButton}
           />
         </View>
       </AppCard>
@@ -432,6 +1071,31 @@ function ExploreSkeletonSection({
   );
 }
 
+function ExploreEmptyStateSection({ onCreate }: { onCreate: () => void }) {
+  return (
+    <>
+      <SectionTitle title="Empty State" />
+      <AppCard padding={0}>
+        <AppEmptyState
+          icon="inbox"
+          title="No items yet"
+          text="Use Empty State for empty lists, search results, or offline views."
+          testID={testIds.explore.emptyState}
+        >
+          <AppButton
+            label="Create item"
+            variant="tonal"
+            leftIcon="plus"
+            height={40}
+            onPress={onCreate}
+            testID={testIds.explore.emptyStateActionButton}
+          />
+        </AppEmptyState>
+      </AppCard>
+    </>
+  );
+}
+
 function ExploreCardsSection({
   cardTaps,
   onCardPress,
@@ -465,6 +1129,13 @@ function ExploreCardsSection({
         </AppCardFooter>
       </AppCard>
       <View style={styles.itemGap12} />
+      <AppCard bordered testID={testIds.explore.borderedCard}>
+        <AppCardTitle>Bordered Card</AppCardTitle>
+        <AppCardText>
+          Optional 1pt border via AppCard bordered prop.
+        </AppCardText>
+      </AppCard>
+      <View style={styles.itemGap12} />
       <AppCardButton
         onPress={onCardPress}
         testID={testIds.explore.cardButton}
@@ -473,6 +1144,18 @@ function ExploreCardsSection({
         <AppCardTitle>Interactive Card</AppCardTitle>
         <AppCardText>{tapMessage}</AppCardText>
       </AppCardButton>
+      <View style={styles.itemGap12} />
+      <AppCardButton
+        onPress={() => {}}
+        disabled
+        testID={testIds.explore.disabledCardButton}
+        accessibilityLabel="Disabled card button"
+      >
+        <AppCardTitle>Disabled Card Button</AppCardTitle>
+        <AppCardText>
+          Ignores taps and reports disabled accessibility state.
+        </AppCardText>
+      </AppCardButton>
     </>
   );
 }
@@ -480,13 +1163,13 @@ function ExploreCardsSection({
 function ExploreItemsSection({
   alertsEnabled,
   onAlertsChange,
-  onOpenSheet,
+  onOpenDetail,
   appearanceLabel,
   onOpenAppearance,
 }: {
   alertsEnabled: boolean;
   onAlertsChange: (value: boolean) => void;
-  onOpenSheet: () => void;
+  onOpenDetail: () => void;
   appearanceLabel: string;
   onOpenAppearance: () => void;
 }) {
@@ -498,9 +1181,9 @@ function ExploreItemsSection({
       <SectionTitle title="Items" />
       <AppCard padding={0} gap={0}>
         <AppItem
-          title="Explore Item"
-          detail="Action row with trailing chevron"
-          onPress={onOpenSheet}
+          title="Detail Screen"
+          detail="Minimal pushed screen example"
+          onPress={onOpenDetail}
           testID={testIds.explore.itemRow}
         />
         <View style={[styles.itemDivider, { backgroundColor: dividerColor }]} />
@@ -525,6 +1208,153 @@ function ExploreItemsSection({
           value="1.0.0"
           testID={testIds.explore.itemTextRow}
         />
+        <View style={[styles.itemDivider, { backgroundColor: dividerColor }]} />
+        <AppItem
+          title="Disabled item"
+          detail="Unavailable on current plan"
+          disabled
+          onPress={() => {}}
+          testID={testIds.explore.disabledItemRow}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreSortableSection({
+  rows,
+  onReorder,
+}: {
+  rows: readonly AppSortableRow[];
+  onReorder: (nextRows: AppSortableRow[]) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Sortable" />
+      <AppSortable
+        rows={rows}
+        onReorder={onReorder}
+        testID={testIds.explore.sortableCheckpoints}
+      />
+    </>
+  );
+}
+
+function ExploreMenuSection({ onOpenMenu }: { onOpenMenu: () => void }) {
+  return (
+    <>
+      <SectionTitle title="Menu" />
+      <AppCard>
+        <View style={styles.menuRow}>
+          <View style={styles.menuMeta}>
+            <AppCardTitle>Contextual Menu</AppCardTitle>
+            <AppCardText>
+              Actions sheet with normal and destructive rows.
+            </AppCardText>
+          </View>
+          <AppIconButton
+            name="ellipsis"
+            accessibilityLabel="Open contextual menu"
+            onPress={onOpenMenu}
+            testID={testIds.explore.menuMoreButton}
+          />
+        </View>
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreAccordionSection({
+  openIndex,
+  onToggle,
+}: {
+  openIndex: number | null;
+  onToggle: (index: number) => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Accordion" />
+      <AppCard paddingVertical={4} paddingHorizontal={16} gap={0}>
+        <AppAccordion
+          title="Offline behavior"
+          open={openIndex === 0}
+          onToggle={() => onToggle(0)}
+          testID={`${testIds.explore.accordionList}_0`}
+        >
+          <AppText variant="bodySmall" color="muted">
+            Actions queued offline persist automatically until connectivity
+            returns.
+          </AppText>
+        </AppAccordion>
+        <AppDivider />
+        <AppAccordion
+          title="Theme adaptation"
+          open={openIndex === 1}
+          onToggle={() => onToggle(1)}
+          testID={`${testIds.explore.accordionList}_1`}
+        >
+          <AppText variant="bodySmall" color="muted">
+            Colors adapt across light and dark palettes via useAppTheme().
+          </AppText>
+        </AppAccordion>
+        <AppDivider />
+        <AppAccordion
+          title="Accessibility support"
+          open={openIndex === 2}
+          onToggle={() => onToggle(2)}
+          testID={`${testIds.explore.accordionList}_2`}
+        >
+          <AppText variant="bodySmall" color="muted">
+            Headers expose expanded state and minimum 48pt touch targets.
+          </AppText>
+        </AppAccordion>
+        <AppDivider />
+        <AppAccordion
+          title="Disabled section"
+          open={false}
+          disabled
+          onToggle={() => {}}
+          testID={`${testIds.explore.accordionList}_disabled`}
+        />
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreTabsSection({
+  activeIndex,
+  onSelect,
+  retries,
+  offline,
+}: {
+  activeIndex: number;
+  onSelect: (index: number) => void;
+  retries: number;
+  offline: boolean;
+}) {
+  const panelText =
+    activeIndex === 0
+      ? `Summary view: offline queue ${offline ? "enabled" : "disabled"}, ${retries} retry attempts configured.`
+      : activeIndex === 1
+        ? `Queue status: ${offline ? "accepting offline entries" : "online-only mode"}.`
+        : "Recent sync events appear here when background workers run.";
+
+  return (
+    <>
+      <SectionTitle title="Tabs" />
+      <AppCard padding={0} gap={0}>
+        <AppTabs
+          titles={TAB_TITLES}
+          activeIndex={activeIndex}
+          disabledIndices={[3]}
+          onSelect={onSelect}
+          testID={testIds.explore.tabsStrip}
+        />
+        <View style={styles.tabsPanel}>
+          <AppText variant="bodyMedium" color="muted">
+            {panelText}
+          </AppText>
+        </View>
       </AppCard>
     </>
   );
@@ -538,7 +1368,7 @@ function ExploreBottomSheetSection({ onOpen }: { onOpen: () => void }) {
       <SectionTitle title="Bottom Sheet" />
       <AppCard>
         <AppCardHeader
-          title={isWeb ? "Sheet Overlay" : "Bottom Sheet"}
+          title={isWeb ? "Sheet Overlay" : "Native Bottom Sheet"}
           subtitle="Half-height sheet with dimmed backdrop, grabber, themed surfaces, and scrollable body."
         />
         <AppCardFooter>
@@ -548,6 +1378,51 @@ function ExploreBottomSheetSection({ onOpen }: { onOpen: () => void }) {
             height={40}
             onPress={onOpen}
             testID={testIds.explore.openBottomSheetButton}
+          />
+        </AppCardFooter>
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreDialogSection({
+  onOpenDialog,
+  onOpenInfoDialog,
+  onNativeAlert,
+}: {
+  onOpenDialog: () => void;
+  onOpenInfoDialog: () => void;
+  onNativeAlert: () => void;
+}) {
+  return (
+    <>
+      <SectionTitle title="Dialog" />
+      <AppCard>
+        <AppCardHeader
+          title="Modal & Native Alert"
+          subtitle="Centered modal dialog and platform alert integration."
+        />
+        <AppCardFooter>
+          <AppButton
+            label="Open Dialog"
+            variant="tonal"
+            height={40}
+            onPress={onOpenDialog}
+            testID={testIds.explore.openDialogButton}
+          />
+          <AppButton
+            label="Info Dialog"
+            variant="outlined"
+            height={40}
+            onPress={onOpenInfoDialog}
+            testID={testIds.explore.openInfoDialogButton}
+          />
+          <AppButton
+            label="Native Alert"
+            variant="outlined"
+            height={40}
+            onPress={onNativeAlert}
+            testID={testIds.explore.nativeAlertButton}
           />
         </AppCardFooter>
       </AppCard>
@@ -568,7 +1443,7 @@ function ExploreAvatarsSection() {
             size={48}
             testID={testIds.explore.avatarInitials}
           />
-          <AppAvatar name="Maria Isabelle" size={40} />
+          <AppAvatar name="Maria da Graça" size={40} />
           <AppAvatar
             name="Profile"
             size={40}
@@ -582,6 +1457,60 @@ function ExploreAvatarsSection() {
             backgroundColor={colors.primary}
             textColor={colors.onPrimary}
           />
+        </View>
+      </AppCard>
+    </>
+  );
+}
+
+function ExploreBadgesSection() {
+  return (
+    <>
+      <SectionTitle title="Badges" />
+      <AppCard gap={12}>
+        <View style={styles.wrapRow}>
+          <AppBadge
+            text="Draft"
+            kind="neutral"
+            testID={testIds.explore.badgeNeutral}
+          />
+          <AppBadge
+            text="Paid"
+            kind="success"
+            testID={testIds.explore.badgeSuccess}
+          />
+          <AppBadge
+            text="Pending"
+            kind="warning"
+            testID={testIds.explore.badgeWarning}
+          />
+          <AppBadge
+            text="Failed"
+            kind="danger"
+            testID={testIds.explore.badgeDanger}
+          />
+        </View>
+        <View style={styles.wrapRow}>
+          <View style={styles.badgeCountItem}>
+            <AppBadgeCount
+              count={3}
+              accessibilityLabel="3 unread"
+              testID={testIds.explore.badgeCount}
+            />
+            <AppText variant="bodySmall" color="muted">
+              3 unread
+            </AppText>
+          </View>
+          <View style={styles.badgeCountItem}>
+            <AppBadgeCount
+              count={120}
+              accessibilityLabel="120 unread"
+              testID={testIds.explore.badgeOverflow}
+            />
+            <AppText variant="bodySmall" color="muted">
+              120 unread
+            </AppText>
+          </View>
         </View>
       </AppCard>
     </>
@@ -641,6 +1570,14 @@ function ExploreIconsSection({
             onPress={onShowToast}
             testID={testIds.explore.iconButtonNotify}
           />
+          <AppIconButton
+            name="lock"
+            accessibilityLabel="Locked action"
+            size={22}
+            disabled
+            onPress={() => {}}
+            testID={testIds.explore.iconButtonLocked}
+          />
         </View>
         <View
           style={[
@@ -688,12 +1625,59 @@ export default function ExploreScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedChip, setSelectedChip] = useState(0);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [checkboxOffline, setCheckboxOffline] = useState(true);
+  const [checkboxTriState, setCheckboxTriState] =
+    useState<AppCheckState>("part");
+  const [checkboxConsent, setCheckboxConsent] = useState(false);
+  const [radioSyncIndex, setRadioSyncIndex] = useState(0);
+  const [radioRegionIndex, setRadioRegionIndex] = useState<number | null>(null);
+  const [stepperRetries, setStepperRetries] = useState(2);
+  const [qualityIndex, setQualityIndex] = useState<number | null>(1);
+  const [isQualitySheetOpen, setIsQualitySheetOpen] = useState(false);
+  const [selectRegionIndex, setSelectRegionIndex] = useState<number | null>(
+    null,
+  );
+  const [isRegionSheetOpen, setIsRegionSheetOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpPin, setOtpPin] = useState("12");
+  const [editableTitle, setEditableTitle] = useState<AppEditValue>({
+    text: "Coastal Loop",
+    draft: null,
+  });
+  const [editableUnique, setEditableUnique] = useState<AppEditValue>({
+    text: "Sunset Trail",
+    draft: null,
+  });
+  const [ratingScore, setRatingScore] = useState(3);
+  const [ratingRequired, setRatingRequired] = useState(0);
+  const [sliderZoom, setSliderZoom] = useState(45);
+  const [calendarMonth, setCalendarMonth] = useState<AppDay>({
+    year: 2026,
+    month: 12,
+    day: 1,
+  });
+  const [calendarPicked, setCalendarPicked] = useState<AppDay | null>(null);
+  const [cityIndex, setCityIndex] = useState<number | null>(null);
+  const [cityQuery, setCityQuery] = useState("");
+  const [isCitySheetOpen, setIsCitySheetOpen] = useState(false);
   const [progressSteps, setProgressSteps] = useState(1);
+  const [flowStep, setFlowStep] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showSkeletons, setShowSkeletons] = useState(true);
   const [cardTaps, setCardTaps] = useState(0);
   const [itemAlertsEnabled, setItemAlertsEnabled] = useState(false);
+  const [sortableRows, setSortableRows] = useState<AppSortableRow[]>(
+    INITIAL_SORTABLE_ROWS,
+  );
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [accordionOpenIndex, setAccordionOpenIndex] = useState<number | null>(
+    0,
+  );
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
 
   const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -711,6 +1695,25 @@ export default function ExploreScreen() {
     loadingTimerRef.current = setTimeout(() => {
       setIsLoading(false);
     }, 1000);
+  };
+
+  const handleNativeAlert = () => {
+    const title = "Native Alert";
+    const body = "This dialog uses the platform alert API.";
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined") {
+        window.alert(`${title}\n\n${body}`);
+      }
+      setToastMessage("Native alert confirmed");
+      return;
+    }
+    Alert.alert(title, body, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "OK",
+        onPress: () => setToastMessage("Native alert confirmed"),
+      },
+    ]);
   };
 
   return (
@@ -759,13 +1762,105 @@ export default function ExploreScreen() {
         />
 
         <View style={styles.sectionGap} />
+        <ExploreCheckboxSection
+          offline={checkboxOffline}
+          onOfflineChange={setCheckboxOffline}
+          triState={checkboxTriState}
+          onTriStateChange={setCheckboxTriState}
+          consent={checkboxConsent}
+          onConsentChange={setCheckboxConsent}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreRadioSection
+          syncIndex={radioSyncIndex}
+          onSyncChange={setRadioSyncIndex}
+          regionIndex={radioRegionIndex}
+          onRegionChange={setRadioRegionIndex}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreStepperSection
+          retries={stepperRetries}
+          onRetriesChange={setStepperRetries}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreSelectSection
+          qualityIndex={qualityIndex}
+          onOpenQuality={() => setIsQualitySheetOpen(true)}
+          regionIndex={selectRegionIndex}
+          onOpenRegion={() => setIsRegionSheetOpen(true)}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreSearchSection
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+        />
+
+        <View style={styles.sectionGap} />
         <ExploreTextFieldSection />
+
+        <View style={styles.sectionGap} />
+        <ExploreCodeSection
+          code={otpCode}
+          onCodeChange={setOtpCode}
+          pin={otpPin}
+          onPinChange={setOtpPin}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreEditableSection
+          titleEdit={editableTitle}
+          onTitleChange={setEditableTitle}
+          uniqueEdit={editableUnique}
+          onUniqueChange={setEditableUnique}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreRatingSection
+          rating={ratingScore}
+          onRatingChange={setRatingScore}
+          requiredRating={ratingRequired}
+          onRequiredRatingChange={setRatingRequired}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreSliderSection zoom={sliderZoom} onZoomChange={setSliderZoom} />
+
+        <View style={styles.sectionGap} />
+        <ExploreCalendarSection
+          month={calendarMonth}
+          picked={calendarPicked}
+          onTurnMonth={setCalendarMonth}
+          onPickDay={setCalendarPicked}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreComboboxSection
+          cityIndex={cityIndex}
+          onOpenCity={() => setIsCitySheetOpen(true)}
+        />
 
         <View style={styles.sectionGap} />
         <ExploreProgressBarSection
           steps={progressSteps}
-          onAdvance={() =>
-            setProgressSteps((prev) => (prev >= 3 ? 0 : prev + 1))
+          onAdvance={() => {
+            const next = progressSteps >= 3 ? 0 : progressSteps + 1;
+            setProgressSteps(next);
+            if (next === 3) {
+              setToastMessage("Progress complete");
+            }
+          }}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreStepsSection
+          currentStep={flowStep}
+          onBack={() => setFlowStep((prev) => Math.max(1, prev - 1))}
+          onNext={() =>
+            setFlowStep((prev) => (prev >= STEP_TITLES.length ? 1 : prev + 1))
           }
         />
 
@@ -786,6 +1881,11 @@ export default function ExploreScreen() {
         />
 
         <View style={styles.sectionGap} />
+        <ExploreEmptyStateSection
+          onCreate={() => setToastMessage("Item created")}
+        />
+
+        <View style={styles.sectionGap} />
         <ExploreCardsSection
           cardTaps={cardTaps}
           onCardPress={() => setCardTaps((prev) => prev + 1)}
@@ -795,16 +1895,53 @@ export default function ExploreScreen() {
         <ExploreItemsSection
           alertsEnabled={itemAlertsEnabled}
           onAlertsChange={setItemAlertsEnabled}
-          onOpenSheet={() => setIsBottomSheetOpen(true)}
+          onOpenDetail={() =>
+            router.push("/explore/detail" as RelativePathString)
+          }
           appearanceLabel={THEME_MODE_LABELS[themeMode]}
           onOpenAppearance={() => router.navigate("/profile")}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreSortableSection
+          rows={sortableRows}
+          onReorder={setSortableRows}
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreMenuSection onOpenMenu={() => setIsMenuOpen(true)} />
+
+        <View style={styles.sectionGap} />
+        <ExploreAccordionSection
+          openIndex={accordionOpenIndex}
+          onToggle={(index) =>
+            setAccordionOpenIndex((prev) => (prev === index ? null : index))
+          }
+        />
+
+        <View style={styles.sectionGap} />
+        <ExploreTabsSection
+          activeIndex={activeTabIndex}
+          onSelect={setActiveTabIndex}
+          retries={stepperRetries}
+          offline={checkboxOffline}
         />
 
         <View style={styles.sectionGap} />
         <ExploreBottomSheetSection onOpen={() => setIsBottomSheetOpen(true)} />
 
         <View style={styles.sectionGap} />
+        <ExploreDialogSection
+          onOpenDialog={() => setIsDialogOpen(true)}
+          onOpenInfoDialog={() => setIsInfoDialogOpen(true)}
+          onNativeAlert={handleNativeAlert}
+        />
+
+        <View style={styles.sectionGap} />
         <ExploreAvatarsSection />
+
+        <View style={styles.sectionGap} />
+        <ExploreBadgesSection />
 
         <View style={styles.sectionGap} />
         <ExploreIconsSection
@@ -839,6 +1976,88 @@ export default function ExploreScreen() {
           testID={testIds.explore.bottomSheetDoneButton}
         />
       </AppBottomSheet>
+
+      <AppSelectSheet
+        visible={isQualitySheetOpen}
+        title="Stream quality"
+        options={QUALITY_OPTIONS}
+        value={qualityIndex}
+        onSelect={(index) => {
+          setQualityIndex(index);
+          setIsQualitySheetOpen(false);
+        }}
+        onClose={() => setIsQualitySheetOpen(false)}
+        testID={testIds.explore.selectQualitySheet}
+      />
+
+      <AppSelectSheet
+        visible={isRegionSheetOpen}
+        title="Fallback region"
+        options={SELECT_REGION_OPTIONS}
+        value={selectRegionIndex}
+        onSelect={(index) => {
+          setSelectRegionIndex(index);
+          setIsRegionSheetOpen(false);
+        }}
+        onClose={() => setIsRegionSheetOpen(false)}
+        testID={testIds.explore.selectRegionSheet}
+      />
+
+      <AppComboboxSheet
+        visible={isCitySheetOpen}
+        title="Destination city"
+        options={CITIES}
+        value={cityIndex}
+        query={cityQuery}
+        onQueryChange={setCityQuery}
+        onSelect={(index) => {
+          setCityIndex(index);
+          setIsCitySheetOpen(false);
+        }}
+        onClose={() => setIsCitySheetOpen(false)}
+        testID={testIds.explore.comboboxCitySheet}
+      />
+
+      <AppMenuSheet
+        visible={isMenuOpen}
+        title="Route actions"
+        items={MENU_ITEMS}
+        onSelect={(index) => {
+          setIsMenuOpen(false);
+          const item = MENU_ITEMS[index];
+          if (item) {
+            setToastMessage(`${item.title} selected`);
+          }
+        }}
+        onClose={() => setIsMenuOpen(false)}
+        testID={testIds.explore.menuSheet}
+      />
+
+      <AppDialog
+        visible={isDialogOpen}
+        title="Confirm action?"
+        body="This action updates local sync configuration and cannot be undone."
+        secondaryLabel="Cancel"
+        onSecondary={() => setIsDialogOpen(false)}
+        primaryLabel="Confirm"
+        onPrimary={() => {
+          setIsDialogOpen(false);
+          setToastMessage("Action confirmed");
+        }}
+        onDismiss={() => setIsDialogOpen(false)}
+        testID={testIds.explore.dialog}
+      />
+
+      <AppDialog
+        visible={isInfoDialogOpen}
+        title="Release Notes"
+        body="All components on Explore read directly from useAppTheme() tokens and support light and dark themes."
+        primaryLabel="Got it"
+        showClose
+        onPrimary={() => setIsInfoDialogOpen(false)}
+        onDismiss={() => setIsInfoDialogOpen(false)}
+        testID={testIds.explore.infoDialog}
+      />
     </View>
   );
 }
@@ -923,6 +2142,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
+    marginRight: -10,
   },
   iconActionsMeta: {
     flex: 1,
@@ -940,5 +2160,32 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
+  },
+  searchRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  stepsButtons: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  menuRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginRight: -10,
+  },
+  menuMeta: {
+    flex: 1,
+    gap: 2,
+  },
+  tabsPanel: {
+    padding: 16,
+  },
+  badgeCountItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
 });

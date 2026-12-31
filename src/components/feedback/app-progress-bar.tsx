@@ -7,7 +7,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { testProps } from "@/constants/test-ids";
-import { BloodDarkTheme, BloodLightTheme, useAppTheme } from "@/theme";
+import { useAppTheme } from "@/theme";
 
 const SMOOTH = { stiffness: 170, damping: 26, mass: 1 } as const;
 
@@ -17,7 +17,6 @@ export interface AppProgressBarProps {
   height?: number;
   tint?: string;
   trackColor?: string;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -39,18 +38,11 @@ export function AppProgressBar({
   height = 8,
   tint,
   trackColor,
-  dark,
   style,
   testID,
   accessibilityLabel,
 }: AppProgressBarProps) {
-  const theme = useAppTheme();
-  const colors =
-    dark === undefined
-      ? theme.colors
-      : dark
-        ? BloodDarkTheme.colors
-        : BloodLightTheme.colors;
+  const { colors } = useAppTheme();
 
   const done = clampProgress(progress);
   const pct = Math.round(done * 100);

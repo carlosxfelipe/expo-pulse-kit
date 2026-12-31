@@ -5,15 +5,15 @@ import { Platform, StyleSheet, View } from "react-native";
 import {
   SheetHeader,
   SheetScrollBody,
-  useResolvedSheetPalette,
-} from "@/components/layout/sheet-content";
+  useSheetPalette,
+} from "@/components/layout/app-bottom-sheet-content";
 import {
   getActiveSheetSnapshot,
   handleSheetRouteUnmount,
   markSheetRouteMounted,
   shouldDismissOnSheetMount,
   subscribeSheetStore,
-} from "@/components/layout/sheet-store";
+} from "@/components/layout/app-bottom-sheet-store";
 import { viewTestProps } from "@/constants/test-ids";
 
 export default function NativeBottomSheetRoute() {
@@ -22,7 +22,7 @@ export default function NativeBottomSheetRoute() {
     getActiveSheetSnapshot,
     getActiveSheetSnapshot,
   );
-  const { ink, panelBg, pillBg } = useResolvedSheetPalette(entry?.dark);
+  const { ink, panelBg, pillBg } = useSheetPalette();
 
   useEffect(() => {
     markSheetRouteMounted();

@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from "react";
+import type { ReactNode } from "react";
 import {
   Pressable,
   type StyleProp,
@@ -10,32 +10,7 @@ import {
 
 import { AppText } from "@/components/display";
 import { testProps, viewTestProps } from "@/constants/test-ids";
-import {
-  BloodDarkTheme,
-  BloodLightTheme,
-  useAppTheme,
-  withAlpha,
-} from "@/theme";
-
-const CardDarkContext = createContext<boolean | undefined>(undefined);
-
-function useResolvedCardTheme(dark?: boolean) {
-  const theme = useAppTheme();
-  const contextDark = useContext(CardDarkContext);
-  const effectiveDark = dark ?? contextDark;
-
-  if (effectiveDark === undefined) {
-    return {
-      isDark: theme.isDark,
-      colors: theme.colors,
-    };
-  }
-
-  return {
-    isDark: effectiveDark,
-    colors: effectiveDark ? BloodDarkTheme.colors : BloodLightTheme.colors,
-  };
-}
+import { useAppTheme, withAlpha } from "@/theme";
 
 export interface AppCardProps {
   direction?: "column" | "row";
@@ -44,9 +19,10 @@ export interface AppCardProps {
   padding?: number;
   paddingHorizontal?: number;
   paddingVertical?: number;
+  paddingTop?: number;
+  paddingBottom?: number;
   gap?: number;
   bordered?: boolean;
-  dark?: boolean;
   onPress?: () => void;
   disabled?: boolean;
   children?: ReactNode;
@@ -62,7 +38,6 @@ export interface AppCardButtonProps extends Omit<AppCardProps, "onPress"> {
 export interface AppCardHeaderProps {
   title: string;
   subtitle?: string;
-  dark?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -73,7 +48,6 @@ export interface AppCardFooterProps {
 
 export interface AppCardTextProps {
   children: ReactNode;
-  dark?: boolean;
   style?: StyleProp<TextStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -90,9 +64,10 @@ export function AppCard({
   padding = 16,
   paddingHorizontal,
   paddingVertical,
+  paddingTop,
+  paddingBottom,
   gap = 4,
   bordered = false,
-  dark,
   onPress,
   disabled = false,
   children,
@@ -100,10 +75,14 @@ export function AppCard({
   testID,
   accessibilityLabel,
 }: AppCardProps) {
-  const { colors } = useResolvedCardTheme(dark);
+  const { colors } = useAppTheme();
   const ink = colors.onSurface;
   const hasSplitPadding =
     paddingHorizontal !== undefined || paddingVertical !== undefined;
+  const hasSplitVertical =
+    paddingTop !== undefined || paddingBottom !== undefined;
+  const px = paddingHorizontal ?? padding;
+  const py = paddingVertical ?? padding;
 
   const surfaceStyle: ViewStyle = {
     flexDirection: direction,
@@ -112,42 +91,38 @@ export function AppCard({
     borderRadius: radius,
     borderWidth: bordered ? 1 : undefined,
     borderColor: bordered ? withAlpha(ink, 0.1) : undefined,
-    padding: hasSplitPadding ? undefined : padding,
-    paddingHorizontal: hasSplitPadding
-      ? (paddingHorizontal ?? padding)
-      : undefined,
-    paddingVertical: hasSplitPadding ? (paddingVertical ?? padding) : undefined,
+    padding: hasSplitPadding || hasSplitVertical ? undefined : padding,
+    paddingHorizontal: hasSplitPadding || hasSplitVertical ? px : undefined,
+    paddingVertical: hasSplitPadding && !hasSplitVertical ? py : undefined,
+    paddingTop: hasSplitVertical ? (paddingTop ?? py) : undefined,
+    paddingBottom: hasSplitVertical ? (paddingBottom ?? py) : undefined,
     gap,
   };
 
   if (onPress) {
     return (
-      <CardDarkContext.Provider value={dark}>
-        <Pressable
-          onPress={onPress}
-          disabled={disabled}
-          accessibilityRole="button"
-          accessibilityState={{ disabled }}
-          {...testProps(testID, accessibilityLabel)}
-          style={({ pressed }) => [
-            surfaceStyle,
-            pressed && !disabled && styles.pressedCard,
-            disabled && styles.disabledCard,
-            style,
-          ]}
-        >
-          {children}
-        </Pressable>
-      </CardDarkContext.Provider>
+      <Pressable
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        {...testProps(testID, accessibilityLabel)}
+        style={({ pressed }) => [
+          surfaceStyle,
+          pressed && !disabled && styles.pressedCard,
+          disabled && styles.disabledCard,
+          style,
+        ]}
+      >
+        {children}
+      </Pressable>
     );
   }
 
   return (
-    <CardDarkContext.Provider value={dark}>
-      <View {...viewTestProps(testID)} style={[surfaceStyle, style]}>
-        {children}
-      </View>
-    </CardDarkContext.Provider>
+    <View {...viewTestProps(testID)} style={[surfaceStyle, style]}>
+      {children}
+    </View>
   );
 }
 
@@ -162,18 +137,11 @@ export function AppCardButton({ onPress, ...rest }: AppCardButtonProps) {
 /**
  * Header block for a card with an accessible heading title and optional subtitle.
  */
-export function AppCardHeader({
-  title,
-  subtitle,
-  dark,
-  style,
-}: AppCardHeaderProps) {
+export function AppCardHeader({ title, subtitle, style }: AppCardHeaderProps) {
   return (
     <View style={[styles.header, style]}>
-      <AppCardTitle dark={dark} accessibilityRole="header">
-        {title}
-      </AppCardTitle>
-      {subtitle ? <AppCardText dark={dark}>{subtitle}</AppCardText> : null}
+      <AppCardTitle accessibilityRole="header">{title}</AppCardTitle>
+      {subtitle ? <AppCardText>{subtitle}</AppCardText> : null}
     </View>
   );
 }
@@ -190,13 +158,12 @@ export function AppCardFooter({ children, style }: AppCardFooterProps) {
  */
 export function AppCardTitle({
   children,
-  dark,
   style,
   testID,
   accessibilityLabel,
   ...rest
 }: AppCardTextProps & { accessibilityRole?: "header" | "text" }) {
-  const { colors } = useResolvedCardTheme(dark);
+  const { colors } = useAppTheme();
 
   return (
     <AppText
@@ -218,12 +185,11 @@ export function AppCardTitle({
  */
 export function AppCardText({
   children,
-  dark,
   style,
   testID,
   accessibilityLabel,
 }: AppCardTextProps) {
-  const { colors } = useResolvedCardTheme(dark);
+  const { colors } = useAppTheme();
 
   return (
     <AppText
@@ -244,7 +210,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.98 }],
   },
   disabledCard: {
-    opacity: 0.5,
+    opacity: 0.6,
   },
   header: {
     gap: 4,

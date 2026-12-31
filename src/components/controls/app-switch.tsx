@@ -16,6 +16,7 @@ import { useAppTheme } from "@/theme";
 export interface AppSwitchProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
+  tint?: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -25,12 +26,14 @@ export interface AppSwitchProps {
 export function AppSwitch({
   value,
   onValueChange,
+  tint,
   disabled = false,
   style,
   testID,
   accessibilityLabel,
 }: AppSwitchProps) {
   const { colors } = useAppTheme();
+  const activeTint = tint ?? colors.primary;
   const progress = useRef(new Animated.Value(value ? 1 : 0)).current;
 
   useEffect(() => {
@@ -49,8 +52,8 @@ export function AppSwitch({
         onValueChange={onValueChange}
         disabled={disabled}
         trackColor={{
-          false: colors.surfaceContainerHighest,
-          true: colors.primary,
+          false: colors.switchTrackOff,
+          true: activeTint,
         }}
         style={style}
         {...testProps(testID, accessibilityLabel)}
@@ -60,12 +63,12 @@ export function AppSwitch({
 
   const trackBackgroundColor = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: [colors.surfaceContainerHighest, colors.primary],
+    outputRange: [colors.switchTrackOff, activeTint],
   });
 
   const trackBorderColor = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: [colors.outline, colors.primary],
+    outputRange: [colors.outline, activeTint],
   });
 
   const thumbBackgroundColor = progress.interpolate({

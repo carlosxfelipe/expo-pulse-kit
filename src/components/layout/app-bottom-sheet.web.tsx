@@ -31,9 +31,9 @@ import { withAlpha } from "@/theme";
 import {
   SheetHeader,
   SheetScrollBody,
-  useResolvedSheetPalette,
-} from "./sheet-content";
-import { SheetPortal } from "./sheet-portal.web";
+  useSheetPalette,
+} from "./app-bottom-sheet-content";
+import { SheetPortal } from "./app-bottom-sheet-portal.web";
 
 const SNAPPY = { stiffness: 420, damping: 32, mass: 1 } as const;
 const CLOSE_DURATION_MS = 200;
@@ -50,7 +50,6 @@ export interface AppBottomSheetProps {
   half?: boolean;
   grabber?: boolean;
   closeLabel?: string;
-  dark?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -68,7 +67,6 @@ export function AppBottomSheet({
   half = true,
   grabber = true,
   closeLabel = "Close",
-  dark,
   children,
   style,
   testID,
@@ -76,10 +74,8 @@ export function AppBottomSheet({
 }: AppBottomSheetProps) {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const { resolvedDark, colors, ink, panelBg, pillBg } =
-    useResolvedSheetPalette(dark);
+  const { ink, panelBg, pillBg, scrimBg } = useSheetPalette();
 
-  const scrimBg = withAlpha(colors.scrim, resolvedDark ? 0.45 : 0.24);
   const panelBorderColor = withAlpha(ink, 0.14);
   const grabberColor = withAlpha(ink, 0.22);
 

@@ -372,7 +372,7 @@ export function BloodAnimation({
   pulseButtonTestID,
   toggleButtonTestID,
 }: BloodAnimationProps) {
-  const { isDark } = useAppTheme();
+  const { colors } = useAppTheme();
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [pulses, setPulses] = useState(0);
@@ -444,12 +444,6 @@ export function BloodAnimation({
   };
 
   const t = tick * 0.28;
-  const chamberBg = isDark
-    ? BLOOD_SIM_COLORS.chamberBgDark
-    : BLOOD_SIM_COLORS.chamberBgLight;
-  const chamberGradient = isDark
-    ? BLOOD_SIM_COLORS.chamberGradientDark
-    : BLOOD_SIM_COLORS.chamberGradientLight;
 
   return (
     <View {...viewTestProps(testID)} style={styles.container}>
@@ -463,12 +457,9 @@ export function BloodAnimation({
         style={({ pressed }) => [
           styles.chamber,
           {
-            backgroundColor: chamberBg,
-            backgroundImage: `linear-gradient(165deg, ${chamberBg}, ${chamberGradient})`,
-            borderColor: withAlpha(
-              BLOOD_SIM_COLORS.chamberAccent,
-              isDark ? 0.22 : 0.3,
-            ),
+            backgroundColor: colors.chamberBg,
+            backgroundImage: `linear-gradient(165deg, ${colors.chamberBg}, ${colors.chamberGradient})`,
+            borderColor: colors.chamberBorder,
             boxShadow: `0px 8px 18px ${withAlpha(BLOOD_SIM_COLORS.blood, 0.28)}`,
             transform: [{ scale: pressed ? 0.985 : 1 }],
           },
