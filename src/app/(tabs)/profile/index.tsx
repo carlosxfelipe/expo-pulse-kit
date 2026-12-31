@@ -37,6 +37,7 @@ const THEME_MODES: readonly { mode: ThemeMode; testID: string }[] = [
 const THEME_NAMES: readonly { name: ThemeName; testID: string }[] = [
   { name: "blood", testID: testIds.profile.themeBloodButton },
   { name: "blue", testID: testIds.profile.themeBlueButton },
+  { name: "purple", testID: testIds.profile.themePurpleButton },
 ];
 
 function ProfileStat({ label, value }: { label: string; value: string }) {

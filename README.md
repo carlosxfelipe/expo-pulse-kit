@@ -113,17 +113,18 @@ export const REQUIRE_AUTH = false;
 - `REQUIRE_AUTH = false` (default) — skips the login screen and opens directly on the main tabs (`Home`, `Explore`, `Profile`).
 - `REQUIRE_AUTH = true` — starts on `/login` (`src/app/login.tsx`) and redirects to the main tabs after signing in.
 
-## Themes (Blood / Blue, Light / Dark)
+## Themes (Blood / Blue / Purple, Light / Dark)
 
-The template supports two color themes, **Blood** and **Blue**, and three appearance modes: **Light**, **Dark**, and **System** (`ThemeMode`). Each color theme provides light and dark palettes. The default color theme is **Blood**; the default appearance mode is **System**. Semantic status tones (`Tone`) are defined in `src/theme/tone.ts`.
+The template supports three color themes, **Blood**, **Blue**, and **Purple**, and three appearance modes: **Light**, **Dark**, and **System** (`ThemeMode`). Each color theme provides light and dark palettes. The default color theme is **Blood**; the default appearance mode is **System**. Semantic status tones (`Tone`) are defined in `src/theme/tone.ts`.
 
 **Where to customize:**
 
 - **Blood colors:** edit the palette constants or `lightColors` / `darkColors` in `src/theme/blood-theme.ts`.
 - **Blue colors:** edit the palette constants or `lightColors` / `darkColors` in `src/theme/blue-theme.ts`.
+- **Purple colors:** edit the palette constants or `lightColors` / `darkColors` in `src/theme/purple-theme.ts`.
 - **Available themes and default:** update `ThemeName`, `THEMES`, `THEME_NAME_LABELS`, and `DEFAULT_THEME_NAME` in `src/theme/active-theme.ts`.
 - **Default appearance mode in code:** update `useState<ThemeMode>("system")` in `src/theme/theme-mode.tsx` (`"light"`, `"dark"`, or `"system"`).
-- **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) and the **Theme** selector (`Blood`, `Blue`) on the **Profile** screen, or call `setThemeMode` / `setThemeName` from `useThemeMode()`.
+- **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) and the **Theme** selector (`Blood`, `Blue`, `Purple`) on the **Profile** screen, or call `setThemeMode` / `setThemeName` from `useThemeMode()`.
 - **Semantic tones:** update tone mappings in `src/theme/tone.ts`.
 
 ## Components & Screens

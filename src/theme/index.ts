@@ -64,6 +64,7 @@ export {
   type ThemeName,
 } from "./active-theme";
 export { BlueDarkTheme, BlueLightTheme, BlueTheme } from "./blue-theme";
+export { PurpleDarkTheme, PurpleLightTheme, PurpleTheme } from "./purple-theme";
 export { mixHex, withAlpha } from "./color-utils";
 export { type Tone, type ToneColors, tone, toneFromColors } from "./tone";
 export {
