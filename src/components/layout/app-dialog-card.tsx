@@ -22,6 +22,7 @@ export interface AppDialogProps {
   secondaryLabel?: string;
   onSecondary?: () => void;
   onDismiss?: () => void;
+  dismissOnBackdrop?: boolean;
   showClose?: boolean;
   closeLabel?: string;
   maxWidth?: number;

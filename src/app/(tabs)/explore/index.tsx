@@ -693,19 +693,18 @@ function ExploreCodeSection({
 
 function ExploreEditableSection({
   titleEdit,
+  titleWrong,
   onTitleChange,
   uniqueEdit,
   onUniqueChange,
 }: {
   titleEdit: AppEditValue;
+  titleWrong: boolean;
   onTitleChange: (next: AppEditValue) => void;
   uniqueEdit: AppEditValue;
   onUniqueChange: (next: AppEditValue) => void;
 }) {
-  const titleError =
-    (titleEdit.draft ?? titleEdit.text).trim().length === 0
-      ? "Route name cannot be empty"
-      : undefined;
+  const titleError = titleWrong ? "Route name cannot be empty" : undefined;
   const uniqueError =
     (uniqueEdit.draft ?? uniqueEdit.text).trim() === "Sunset Trail"
       ? "Name already in use"
@@ -1645,6 +1644,7 @@ export default function ExploreScreen() {
     text: "Coastal Loop",
     draft: null,
   });
+  const [editableTitleWrong, setEditableTitleWrong] = useState(false);
   const [editableUnique, setEditableUnique] = useState<AppEditValue>({
     text: "Sunset Trail",
     draft: null,
@@ -1813,7 +1813,14 @@ export default function ExploreScreen() {
         <View style={styles.sectionGap} />
         <ExploreEditableSection
           titleEdit={editableTitle}
-          onTitleChange={setEditableTitle}
+          titleWrong={editableTitleWrong}
+          onTitleChange={(next) => {
+            const wrong = next.draft === null && next.text.length === 0;
+            setEditableTitleWrong(wrong);
+            setEditableTitle((prev) =>
+              wrong ? { text: prev.text, draft: "" } : next,
+            );
+          }}
           uniqueEdit={editableUnique}
           onUniqueChange={setEditableUnique}
         />
@@ -2054,6 +2061,7 @@ export default function ExploreScreen() {
         body="All components on Explore read directly from useAppTheme() tokens and support light and dark themes."
         primaryLabel="Got it"
         showClose
+        dismissOnBackdrop
         onPrimary={() => setIsInfoDialogOpen(false)}
         onDismiss={() => setIsInfoDialogOpen(false)}
         testID={testIds.explore.infoDialog}

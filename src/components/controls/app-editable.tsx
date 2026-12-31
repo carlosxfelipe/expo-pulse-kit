@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Platform,
   type StyleProp,
@@ -53,9 +53,19 @@ export function AppEditable({
 }: AppEditableProps) {
   const { colors, typography } = useAppTheme();
   const [focused, setFocused] = useState(false);
+  const undoingRef = useRef(false);
+  const focusedRef = useRef(false);
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestValueRef = useRef(value);
+  latestValueRef.current = value;
 
   useEffect(() => {
     ensureWebAutofillStyle();
+    return () => {
+      if (undoTimerRef.current) {
+        clearTimeout(undoTimerRef.current);
+      }
+    };
   }, []);
 
   const ink = colors.onSurface;
@@ -69,6 +79,15 @@ export function AppEditable({
   const borderWidth = live ? 1.5 : hasError && !disabled ? 1 : 0;
   const borderColor =
     hasError && !disabled ? colors.error : live ? colors.accent : "transparent";
+
+  const isMultiline = Platform.OS === "android";
+
+  const commitIfDraft = () => {
+    const current = latestValueRef.current;
+    if (!disabled && current.draft !== null) {
+      onChange(commitEdit(current.draft));
+    }
+  };
 
   return (
     <View
@@ -93,30 +112,39 @@ export function AppEditable({
             onChange({ text: value.text, draft: nextDraft })
           }
           editable={!disabled}
-          multiline={Platform.OS === "android"}
+          multiline={isMultiline}
           returnKeyType="done"
           blurOnSubmit
           selectionColor={colors.accent}
-          onFocus={() => setFocused(true)}
+          onFocus={() => {
+            focusedRef.current = true;
+            undoingRef.current = false;
+            if (undoTimerRef.current) {
+              clearTimeout(undoTimerRef.current);
+              undoTimerRef.current = null;
+            }
+            setFocused(true);
+          }}
           onBlur={() => {
+            focusedRef.current = false;
             setFocused(false);
-            if (!disabled && value.draft !== null) {
-              onChange(commitEdit(value.draft));
+            if (undoingRef.current) {
+              return;
             }
+            commitIfDraft();
           }}
-          onSubmitEditing={() => {
-            if (!disabled && value.draft !== null) {
-              onChange(commitEdit(value.draft));
-            }
-          }}
+          onSubmitEditing={commitIfDraft}
           accessibilityState={{ disabled }}
           accessibilityHint={hasError ? error : undefined}
           {...webInput.props}
           {...testProps(testID, label)}
           style={[
-            typography.bodyLarge,
             styles.input,
-            { color: disabled ? muted : ink },
+            {
+              fontFamily: typography.bodyLarge.fontFamily,
+              color: disabled ? muted : ink,
+            },
+            isMultiline ? styles.multilineInput : styles.singleLineInput,
             webInput.style as never,
           ]}
         />
@@ -127,7 +155,34 @@ export function AppEditable({
               size={18}
               color={muted}
               accessibilityLabel={`Undo, ${label}`}
-              onPress={() => onChange({ text: value.text, draft: null })}
+              onPressIn={() => {
+                undoingRef.current = true;
+                if (undoTimerRef.current) {
+                  clearTimeout(undoTimerRef.current);
+                  undoTimerRef.current = null;
+                }
+              }}
+              onPressOut={() => {
+                if (undoingRef.current) {
+                  undoTimerRef.current = setTimeout(() => {
+                    undoTimerRef.current = null;
+                    if (undoingRef.current) {
+                      undoingRef.current = false;
+                      if (!focusedRef.current) {
+                        commitIfDraft();
+                      }
+                    }
+                  }, 50);
+                }
+              }}
+              onPress={() => {
+                if (undoTimerRef.current) {
+                  clearTimeout(undoTimerRef.current);
+                  undoTimerRef.current = null;
+                }
+                undoingRef.current = false;
+                onChange({ text: value.text, draft: null });
+              }}
               testID={testID ? `${testID}_undo` : undefined}
             />
           ) : !live && showIcon ? (
@@ -170,12 +225,20 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0,
-    minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 12,
     fontSize: 16,
     zIndex: 1,
     outlineStyle: "none" as never,
+  },
+  singleLineInput: {
+    height: 48,
+    paddingVertical: 0,
+    textAlignVertical: "center",
+    includeFontPadding: false,
+  },
+  multilineInput: {
+    minHeight: 48,
+    paddingVertical: 12,
   },
   editIcon: {
     paddingRight: 12,

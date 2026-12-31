@@ -14,6 +14,8 @@ export interface AppIconButtonProps {
   name: AppIconName;
   accessibilityLabel: string;
   onPress?: () => void;
+  onPressIn?: () => void;
+  onPressOut?: () => void;
   size?: number;
   color?: string;
   disabled?: boolean;
@@ -29,6 +31,8 @@ export function AppIconButton({
   name,
   accessibilityLabel,
   onPress,
+  onPressIn,
+  onPressOut,
   size = 24,
   color,
   disabled = false,
@@ -43,6 +47,8 @@ export function AppIconButton({
   return (
     <Pressable
       onPress={disabled ? undefined : onPress}
+      onPressIn={disabled ? undefined : onPressIn}
+      onPressOut={disabled ? undefined : onPressOut}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}

@@ -39,7 +39,7 @@ export const BUTTON_TONAL_BG_DARK = "#38151C";
 export const BUTTON_TONAL_FG_LIGHT = "#9E0E26";
 export const BUTTON_TONAL_FG_DARK = "#FFB3BF";
 
-// Android switch fallback colors (Material 3 / NitroUI-style track and outline)
+// Switch track and outline colors (Material 3 style)
 export const SWITCH_TRACK_OFF_LIGHT = "#E8E3E5";
 export const SWITCH_TRACK_OFF_DARK = "#36292C";
 export const SWITCH_OUTLINE_LIGHT = "#9E9295";

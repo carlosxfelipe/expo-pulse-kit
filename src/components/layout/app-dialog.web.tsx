@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { useAppTheme } from "@/theme";
 
@@ -11,17 +11,35 @@ export type { AppDialogProps };
  * Web centered modal dialog portaled into `#app` (`WebPhoneFrame`) with Escape handling.
  * Ported from blood-route-kit's `dialog`.
  */
-export function AppDialog({ visible, onDismiss, ...rest }: AppDialogProps) {
+export function AppDialog({
+  visible,
+  onDismiss,
+  dismissOnBackdrop = false,
+  ...rest
+}: AppDialogProps) {
   const { colors } = useAppTheme();
 
   return (
-    <SheetPortal visible={visible} onRequestClose={onDismiss ?? (() => {})}>
-      <Pressable
-        onPress={onDismiss}
-        style={[styles.backdrop, { backgroundColor: colors.sheetScrim }]}
-      >
-        <AppDialogCard onDismiss={onDismiss} {...rest} />
-      </Pressable>
+    <SheetPortal
+      visible={visible}
+      onRequestClose={
+        dismissOnBackdrop || rest.showClose
+          ? (onDismiss ?? (() => {}))
+          : () => {}
+      }
+    >
+      {dismissOnBackdrop && onDismiss ? (
+        <Pressable
+          onPress={onDismiss}
+          style={[styles.backdrop, { backgroundColor: colors.sheetScrim }]}
+        >
+          <AppDialogCard onDismiss={onDismiss} {...rest} />
+        </Pressable>
+      ) : (
+        <View style={[styles.backdrop, { backgroundColor: colors.sheetScrim }]}>
+          <AppDialogCard onDismiss={onDismiss} {...rest} />
+        </View>
+      )}
     </SheetPortal>
   );
 }

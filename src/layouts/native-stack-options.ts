@@ -20,6 +20,7 @@ export function useTabStackScreenOptions(): StackScreenOptions {
     return {
       headerShown: true,
       headerShadowVisible: false,
+      // "minimal" hides the previous screen title next to the back chevron (use "default" to show it).
       headerBackButtonDisplayMode: "minimal",
       headerStyle: { backgroundColor: colors.surface },
       headerTintColor: colors.onSurface,
@@ -40,6 +41,7 @@ export function useTabStackScreenOptions(): StackScreenOptions {
     scrollEdgeEffects: hasLiquidGlass ? { top: "soft" } : undefined,
     headerShadowVisible: false,
     headerLargeTitleShadowVisible: false,
+    // "minimal" hides the previous screen title next to the back chevron (use "default" to show it).
     headerBackButtonDisplayMode: "minimal",
     headerTintColor: colors.primary,
     headerTitleStyle: { color: colors.onSurface },

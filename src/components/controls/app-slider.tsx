@@ -215,12 +215,13 @@ export function AppSlider({
             style={[
               styles.knob,
               {
-                backgroundColor: fillColor,
-                borderColor: colors.surfaceContainerLow,
+                backgroundColor: colors.surfaceContainerLow,
                 transform: [{ translateX: knobLeft }],
               },
             ]}
-          />
+          >
+            <View style={[styles.knobCore, { backgroundColor: fillColor }]} />
+          </View>
         </View>
 
         <AppIconButton
@@ -288,6 +289,12 @@ const styles = StyleSheet.create({
     width: KNOB_SIZE,
     height: KNOB_SIZE,
     borderRadius: KNOB_SIZE / 2,
-    borderWidth: 3,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  knobCore: {
+    width: KNOB_SIZE - 6,
+    height: KNOB_SIZE - 6,
+    borderRadius: (KNOB_SIZE - 6) / 2,
   },
 });

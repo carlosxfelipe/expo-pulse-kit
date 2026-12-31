@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import {
+  type GestureResponderEvent,
   Keyboard,
   KeyboardAvoidingView,
   type NativeScrollEvent,
@@ -159,12 +160,71 @@ export function KeyboardAvoidingScrollView({
   keyboardVerticalOffset,
   keyboardShouldPersistTaps = "handled",
   onScroll,
+  onTouchStart,
+  onTouchEnd,
   scrollEnabled = true,
   children,
   ...rest
 }: KeyboardAvoidingScrollViewProps) {
   const { scrollRef, scrollViewProps } = useKeyboardAutoScroll(onScroll);
   const [scrollLocked, setScrollLocked] = useState(false);
+  const touchStartRef = useRef<{
+    x: number;
+    y: number;
+    target: unknown;
+  } | null>(null);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (blurTimerRef.current) {
+        clearTimeout(blurTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleTouchStart = useCallback(
+    (event: GestureResponderEvent) => {
+      if (Platform.OS !== "web") {
+        touchStartRef.current = {
+          x: event.nativeEvent.pageX,
+          y: event.nativeEvent.pageY,
+          target: event.target,
+        };
+      }
+      onTouchStart?.(event);
+    },
+    [onTouchStart],
+  );
+
+  const handleTouchEnd = useCallback(
+    (event: GestureResponderEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      onTouchEnd?.(event);
+
+      if (Platform.OS === "web" || !start) return;
+      const dx = Math.abs(event.nativeEvent.pageX - start.x);
+      const dy = Math.abs(event.nativeEvent.pageY - start.y);
+      if (dx >= 10 || dy >= 10) return;
+
+      const focused = TextInput.State.currentlyFocusedInput();
+      if (!focused || start.target === focused || event.target === focused) {
+        return;
+      }
+
+      if (blurTimerRef.current) {
+        clearTimeout(blurTimerRef.current);
+      }
+      blurTimerRef.current = setTimeout(() => {
+        blurTimerRef.current = null;
+        if (TextInput.State.currentlyFocusedInput() === focused) {
+          TextInput.State.blurTextInput(focused);
+        }
+      }, 0);
+    },
+    [onTouchEnd],
+  );
 
   return (
     <ScrollLockContext.Provider value={setScrollLocked}>
@@ -177,6 +237,8 @@ export function KeyboardAvoidingScrollView({
           ref={scrollRef}
           keyboardShouldPersistTaps={keyboardShouldPersistTaps}
           {...rest}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           scrollEnabled={scrollEnabled && !scrollLocked}
           {...scrollViewProps}
         >
