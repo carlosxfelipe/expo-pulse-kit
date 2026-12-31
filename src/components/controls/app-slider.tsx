@@ -172,7 +172,13 @@ export function AppSlider({
         </AppText>
       </View>
 
-      <View style={styles.line}>
+      <View
+        {...(Platform.OS === "web" ? ({ dir: "ltr" } as object) : undefined)}
+        style={[
+          styles.line,
+          Platform.OS !== "web" ? ({ direction: "ltr" } as const) : undefined,
+        ]}
+      >
         <AppIconButton
           name="minus"
           size={20}
@@ -263,7 +269,6 @@ const styles = StyleSheet.create({
   line: {
     flexDirection: "row",
     alignItems: "center",
-    direction: "ltr",
   },
   track: {
     height: 48,

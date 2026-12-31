@@ -10,13 +10,15 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuthSession } from "@/auth";
-import { AppButton, AppIcon, AppSwitch, AppText } from "@/components";
 import {
-  leafTestProps,
-  testIds,
-  testProps,
-  viewTestProps,
-} from "@/constants/test-ids";
+  AppAvatar,
+  AppButton,
+  AppCard,
+  AppDivider,
+  AppItemSwitch,
+  AppText,
+} from "@/components";
+import { testIds, testProps, viewTestProps } from "@/constants/test-ids";
 import {
   THEME_MODE_LABELS,
   type ThemeMode,
@@ -100,15 +102,15 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <View
-            {...leafTestProps(testIds.profile.avatar, "User avatar")}
-            style={[
-              styles.avatar,
-              { backgroundColor: colors.surfaceContainerHigh },
-            ]}
-          >
-            <AppIcon name="user" size={36} color={colors.onSurface} />
-          </View>
+          <AppAvatar
+            name="User Profile"
+            size={88}
+            icon="user"
+            iconSize={36}
+            accessibilityLabel="User avatar"
+            testID={testIds.profile.avatar}
+            style={styles.avatar}
+          />
           <AppText
             variant="headlineSmall"
             weight="semiBold"
@@ -126,17 +128,18 @@ export default function ProfileScreen() {
           </AppText>
         </View>
 
-        <View
-          style={[
-            styles.card,
-            styles.statsCard,
-            { backgroundColor: colors.surfaceContainerLow },
-          ]}
+        <AppCard
+          direction="row"
+          justify="space-around"
+          paddingVertical={16}
+          paddingHorizontal={12}
+          gap={0}
+          style={styles.statsCard}
         >
           <ProfileStat label="Routes" value="12" />
           <ProfileStat label="Saved" value="28" />
           <ProfileStat label="Km" value="148" />
-        </View>
+        </AppCard>
 
         <AppText
           variant="labelMedium"
@@ -146,31 +149,16 @@ export default function ProfileScreen() {
           PREFERENCES
         </AppText>
 
-        <View
-          style={[styles.card, { backgroundColor: colors.surfaceContainerLow }]}
-        >
-          <View style={styles.notificationRow}>
-            <Pressable
-              onPress={() => setNotificationsEnabled((prev) => !prev)}
-              style={({ pressed }) => [
-                styles.notificationLabelWrap,
-                pressed && styles.pressed,
-              ]}
-              {...testProps(testIds.profile.notificationsRow, "Notifications")}
-            >
-              <AppText variant="bodyLarge">Notifications</AppText>
-            </Pressable>
-            <AppSwitch
-              value={notificationsEnabled}
-              onValueChange={setNotificationsEnabled}
-              testID={testIds.profile.notificationsSwitch}
-              accessibilityLabel="Notifications"
-            />
-          </View>
-
-          <View
-            style={[styles.divider, { backgroundColor: colors.outlineVariant }]}
+        <AppCard padding={0} gap={0} style={styles.preferencesCard}>
+          <AppItemSwitch
+            title="Notifications"
+            value={notificationsEnabled}
+            onValueChange={setNotificationsEnabled}
+            testID={testIds.profile.notificationsRow}
+            switchTestID={testIds.profile.notificationsSwitch}
           />
+
+          <AppDivider inset={16} />
 
           <View style={styles.appearanceBlock}>
             <View style={styles.appearanceTop}>
@@ -216,7 +204,7 @@ export default function ProfileScreen() {
               })}
             </View>
           </View>
-        </View>
+        </AppCard>
 
         <View style={styles.actions}>
           <AppButton
@@ -245,26 +233,16 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   avatar: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    alignItems: "center",
-    justifyContent: "center",
     marginBottom: 14,
   },
   handle: {
     marginTop: 4,
   },
-  card: {
-    borderRadius: 16,
-    marginBottom: 20,
-  },
   statsCard: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingVertical: 16,
-    paddingHorizontal: 12,
     marginBottom: 24,
+  },
+  preferencesCard: {
+    marginBottom: 20,
   },
   statItem: {
     flex: 1,
@@ -278,21 +256,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginLeft: 4,
     letterSpacing: 0.6,
-  },
-  notificationRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  notificationLabelWrap: {
-    flex: 1,
-    paddingVertical: 4,
-  },
-  divider: {
-    height: 1,
-    marginHorizontal: 16,
   },
   appearanceBlock: {
     paddingVertical: 14,

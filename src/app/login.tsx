@@ -1,6 +1,12 @@
 import { useNavigation, usePreventRemove } from "expo-router";
-import { useState } from "react";
-import { Alert, Platform, StyleSheet, View } from "react-native";
+import { type ComponentRef, useRef, useState } from "react";
+import {
+  Alert,
+  Platform,
+  StyleSheet,
+  type TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuthSession } from "@/auth";
@@ -54,6 +60,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
   const [passwordError, setPasswordError] = useState<string | undefined>();
+  const passwordInputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const hasUnsavedInput = email.length > 0 || password.length > 0;
 
@@ -144,6 +151,7 @@ export default function LoginScreen() {
             autoComplete="email"
             autoCapitalize="none"
             errorText={emailError}
+            onSubmitEditing={() => passwordInputRef.current?.focus()}
             testID={testIds.login.emailInput}
           />
           <View style={styles.spacer16} />
@@ -157,6 +165,7 @@ export default function LoginScreen() {
             returnKeyType="done"
             autoComplete="password"
             errorText={passwordError}
+            inputRef={passwordInputRef}
             onSubmitEditing={handleSubmit}
             testID={testIds.login.passwordInput}
           />

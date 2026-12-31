@@ -90,7 +90,14 @@ export function AppCode({
         </AppText>
       ) : null}
 
-      <View style={[styles.line, { maxWidth: 64 * count - 8 }]}>
+      <View
+        {...(Platform.OS === "web" ? ({ dir: "ltr" } as object) : undefined)}
+        style={[
+          styles.line,
+          { maxWidth: 64 * count - 8 },
+          Platform.OS !== "web" ? ({ direction: "ltr" } as const) : undefined,
+        ]}
+      >
         <View
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
@@ -180,7 +187,6 @@ const styles = StyleSheet.create({
   },
   line: {
     position: "relative",
-    direction: "ltr",
   },
   boxes: {
     flexDirection: "row",

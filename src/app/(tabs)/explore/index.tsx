@@ -1466,8 +1466,8 @@ function ExploreBadgesSection() {
   return (
     <>
       <SectionTitle title="Badges" />
-      <AppCard gap={12}>
-        <View style={styles.wrapRow}>
+      <AppCard>
+        <View style={styles.badgesRow}>
           <AppBadge
             text="Draft"
             kind="neutral"
@@ -1488,28 +1488,16 @@ function ExploreBadgesSection() {
             kind="danger"
             testID={testIds.explore.badgeDanger}
           />
-        </View>
-        <View style={styles.wrapRow}>
-          <View style={styles.badgeCountItem}>
-            <AppBadgeCount
-              count={3}
-              accessibilityLabel="3 unread"
-              testID={testIds.explore.badgeCount}
-            />
-            <AppText variant="bodySmall" color="muted">
-              3 unread
-            </AppText>
-          </View>
-          <View style={styles.badgeCountItem}>
-            <AppBadgeCount
-              count={120}
-              accessibilityLabel="120 unread"
-              testID={testIds.explore.badgeOverflow}
-            />
-            <AppText variant="bodySmall" color="muted">
-              120 unread
-            </AppText>
-          </View>
+          <AppBadgeCount
+            count={3}
+            accessibilityLabel="3 unread"
+            testID={testIds.explore.badgeCount}
+          />
+          <AppBadgeCount
+            count={120}
+            accessibilityLabel="120 unread"
+            testID={testIds.explore.badgeOverflow}
+          />
         </View>
       </AppCard>
     </>
@@ -1872,14 +1860,10 @@ export default function ExploreScreen() {
         />
 
         <View style={styles.sectionGap} />
-        <ExploreToastSection
-          onShow={() => setToastMessage("Changes saved cleanly.")}
-        />
+        <ExploreToastSection onShow={() => setToastMessage("Action saved")} />
 
         <View style={styles.sectionGap} />
-        <ExploreBannerSection
-          onRetry={() => setToastMessage("Changes saved cleanly.")}
-        />
+        <ExploreBannerSection onRetry={() => setToastMessage("Action saved")} />
 
         <View style={styles.sectionGap} />
         <ExploreSkeletonSection
@@ -1889,7 +1873,7 @@ export default function ExploreScreen() {
 
         <View style={styles.sectionGap} />
         <ExploreEmptyStateSection
-          onCreate={() => setToastMessage("Item created")}
+          onCreate={() => setToastMessage("Action saved")}
         />
 
         <View style={styles.sectionGap} />
@@ -1954,7 +1938,7 @@ export default function ExploreScreen() {
         <ExploreIconsSection
           alertsEnabled={itemAlertsEnabled}
           onToggleAlerts={() => setItemAlertsEnabled((prev) => !prev)}
-          onShowToast={() => setToastMessage("Changes saved cleanly.")}
+          onShowToast={() => setToastMessage("Action saved")}
         />
       </KeyboardAvoidingScrollView>
 
@@ -2049,7 +2033,7 @@ export default function ExploreScreen() {
         primaryLabel="Confirm"
         onPrimary={() => {
           setIsDialogOpen(false);
-          setToastMessage("Action confirmed");
+          setToastMessage("Confirmed");
         }}
         onDismiss={() => setIsDialogOpen(false)}
         testID={testIds.explore.dialog}
@@ -2198,8 +2182,9 @@ const styles = StyleSheet.create({
   tabsPanel: {
     padding: 16,
   },
-  badgeCountItem: {
+  badgesRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: 8,
   },
