@@ -14,24 +14,18 @@ export const BLUE_BRIGHT = "#42A5F5";
 // Text and surface colors
 export const INK_LIGHT = "#090F16";
 export const INK_DARK = "#F1F4F7";
-
 export const PAPER_LIGHT = "#F3F4F6";
 export const PAPER_DARK = "#0B0D10";
-
 export const SURFACE_LOW_LIGHT = "#FFFFFF";
 export const SURFACE_LOW_DARK = "#14181C";
-
 export const SURFACE_HIGH_LIGHT = "#E3E5E8";
 export const SURFACE_HIGH_DARK = "#20252B";
-
 export const ERROR_LIGHT = "#C62828";
 export const ERROR_DARK = "#FF8A80";
-
 export const SUCCESS_LIGHT = "#1B6B45";
 export const SUCCESS_BG_LIGHT = "#E0F2E9";
 export const SUCCESS_DARK = "#81DDAA";
 export const SUCCESS_BG_DARK = "#153526";
-
 export const WARNING_LIGHT = "#805600";
 export const WARNING_BG_LIGHT = "#FFF3D6";
 export const WARNING_DARK = "#FFD166";
@@ -40,45 +34,35 @@ export const WARNING_BG_DARK = "#382C10";
 // Button variant and state colors
 export const BUTTON_DISABLED_BG_LIGHT = "#D6D9DD";
 export const BUTTON_DISABLED_BG_DARK = "#22272C";
-
 export const BUTTON_TONAL_BG_LIGHT = "#E3EDF9";
 export const BUTTON_TONAL_BG_DARK = "#152538";
-
 export const BUTTON_TONAL_FG_LIGHT = "#0D4D91";
 export const BUTTON_TONAL_FG_DARK = "#90CAF9";
 
 // Switch track and outline colors
 export const SWITCH_TRACK_OFF_LIGHT = "#E3E5E8";
 export const SWITCH_TRACK_OFF_DARK = "#292F36";
-
 export const SWITCH_OUTLINE_LIGHT = "#92989E";
 export const SWITCH_OUTLINE_DARK = "#6B727A";
 
 // Blue simulation palette
 export const CHAMBER_BG_LIGHT = "#082B50";
 export const CHAMBER_BG_DARK = "#041426";
-
 export const CHAMBER_GRADIENT_LIGHT = "#104B82";
 export const CHAMBER_GRADIENT_DARK = "#0A3158";
-
 export const CHAMBER_ACCENT = "#42A5F5";
-
 export const AURA_OUTER_COLOR = "#2196F3";
 export const AURA_INNER_COLOR = "#42A5F5";
-
 export const CELL_BG_COLOR = "#1976D2";
 export const CELL_DEEP_COLOR = "#0D47A1";
 export const CELL_HIGHLIGHT_COLOR = "#90CAF9";
 export const CELL_DIMPLE_COLOR = "#082B50";
-
 export const DROP_BG_COLOR = "#29B6F6";
 export const DROP_DEEP_COLOR = "#0277BD";
 export const DROP_BORDER_COLOR = "#81D4FA";
-
 export const WAVE_BACK_GRADIENT = "#1565C0";
 export const WAVE_FRONT_GRADIENT = "#2196F3";
 export const WAVE_FRONT_BORDER = "#90CAF9";
-
 export const HUD_PAUSED_DOT = "#8B96A3";
 export const HUD_LIVE_TEXT = "#90CAF9";
 
