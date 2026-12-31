@@ -71,7 +71,7 @@ export function AppSlider({
   const [totalWidth, setTotalWidth] = useState(280);
 
   const ink = colors.onSurface;
-  const accent = tint ?? colors.accent;
+  const accent = tint ?? colors.primary;
   const textColor = disabled ? withAlpha(ink, 0.55) : ink;
   const fillColor = disabled ? withAlpha(ink, 0.35) : accent;
 

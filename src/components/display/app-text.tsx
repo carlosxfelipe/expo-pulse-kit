@@ -6,12 +6,17 @@ import {
 } from "react-native";
 
 import { testProps } from "@/constants/test-ids";
-import { type AppColorScheme, type AppTypography, useAppTheme } from "@/theme";
+import {
+  type AppColorScheme,
+  type AppTypography,
+  useAppTheme,
+  withAlpha,
+} from "@/theme";
 
 export type AppTextVariant = keyof AppTypography;
 export type AppTextWeight =
   "regular" | "medium" | "semiBold" | "bold" | "extraBold";
-export type AppTextColor = keyof AppColorScheme | (string & {});
+export type AppTextColor = keyof AppColorScheme | "muted" | (string & {});
 
 const WEIGHT_MAP: Record<AppTextWeight, TextStyle["fontWeight"]> = {
   regular: "400",
@@ -36,6 +41,7 @@ function resolveTextColor(
   color?: AppTextColor,
 ): string | undefined {
   if (!color) return undefined;
+  if (color === "muted") return withAlpha(colors.onSurface, 0.6);
   if (Object.prototype.hasOwnProperty.call(colors, color)) {
     return colors[color as keyof AppColorScheme];
   }

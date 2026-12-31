@@ -300,7 +300,7 @@ function SortableRowItem({
           {row.title}
         </AppText>
         {row.subtitle ? (
-          <AppText variant="bodySmall" color="muted">
+          <AppText variant="bodySmall" color="onSurfaceVariant">
             {row.subtitle}
           </AppText>
         ) : null}

@@ -853,9 +853,7 @@ function ExploreCalendarSection({
           testID={testIds.explore.calendar}
         />
         {picked ? (
-          <AppText variant="bodySmall" color="muted">
-            {`Selected: ${formatDayText(picked)}`}
-          </AppText>
+          <AppCardText>{`Selected: ${formatDayText(picked)}`}</AppCardText>
         ) : null}
       </AppCard>
     </>
@@ -1350,9 +1348,7 @@ function ExploreTabsSection({
           testID={testIds.explore.tabsStrip}
         />
         <View style={styles.tabsPanel}>
-          <AppText variant="bodyMedium" color="muted">
-            {panelText}
-          </AppText>
+          <AppCardText>{panelText}</AppCardText>
         </View>
       </AppCard>
     </>

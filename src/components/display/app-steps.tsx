@@ -41,7 +41,7 @@ export function AppSteps({
 
   const ink = colors.onSurface;
   const muted = withAlpha(ink, 0.6);
-  const accent = tint ?? colors.accent;
+  const accent = tint ?? colors.primary;
   const at = Math.min(Math.max(current, 0), titles.length - 1);
   const place = `${stepWord} ${at + 1} ${ofWord} ${titles.length}`;
 

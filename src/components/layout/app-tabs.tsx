@@ -38,7 +38,7 @@ export function AppTabs({
   const ink = colors.onSurface;
   const muted = withAlpha(ink, 0.6);
   const idleLine = withAlpha(ink, 0.12);
-  const accent = tint ?? colors.accent;
+  const accent = tint ?? colors.primary;
 
   return (
     <View

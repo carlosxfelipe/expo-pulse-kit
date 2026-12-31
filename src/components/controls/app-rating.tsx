@@ -48,7 +48,7 @@ export function AppRating({
   const { colors } = useAppTheme();
   const ink = colors.onSurface;
   const muted = withAlpha(ink, 0.45);
-  const accent = tint ?? colors.accent;
+  const accent = tint ?? colors.primary;
   const hasError = Boolean(error && error.length > 0);
   const total = Math.max(maxStars, 1);
 

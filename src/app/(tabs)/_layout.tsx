@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppIcon, type AppIconName } from "@/components";
 import { testIds } from "@/constants/test-ids";
 import { AndroidNativeTabs, IosNativeTabs } from "@/layouts/native-tabs";
-import { useAppTheme } from "@/theme";
+import { useAppTheme, withAlpha } from "@/theme";
 
 export interface TabItem {
   name: string;
@@ -55,18 +55,11 @@ function TabBarIcon({
   const { colors } = useAppTheme();
 
   return (
-    <View
-      style={[
-        styles.pill,
-        {
-          backgroundColor: focused ? colors.secondaryContainer : "transparent",
-        },
-      ]}
-    >
+    <View style={styles.pill}>
       <AppIcon
         name={focused ? activeIcon : inactiveIcon}
         size={22}
-        color={focused ? colors.onSecondaryContainer : colors.onSurfaceVariant}
+        color={focused ? colors.primary : withAlpha(colors.onSurface, 0.45)}
       />
     </View>
   );
@@ -75,6 +68,8 @@ function TabBarIcon({
 export default function MainShellLayout() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const inactiveColor = withAlpha(colors.onSurface, 0.45);
+  const topBorderColor = withAlpha(colors.onSurface, 0.12);
 
   // If you don't want the native tab bars, comment out these blocks to use the JS Tabs fallback.
   if (Platform.OS === "ios") {
@@ -90,14 +85,14 @@ export default function MainShellLayout() {
       screenOptions={{
         headerShown: false,
         tabBarLabelPosition: "below-icon",
-        tabBarActiveTintColor: colors.onSurface,
-        tabBarInactiveTintColor: colors.onSurfaceVariant,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: inactiveColor,
         tabBarLabelStyle: styles.label,
         tabBarIconStyle: styles.icon,
         tabBarStyle: {
-          backgroundColor: colors.surfaceContainerLow,
-          borderTopColor: colors.outlineVariant,
-          borderTopWidth: 1,
+          backgroundColor: colors.surface,
+          borderTopColor: topBorderColor,
+          borderTopWidth: 0.5,
           height: 72 + insets.bottom,
           paddingTop: 4,
           paddingBottom: insets.bottom,
@@ -128,20 +123,17 @@ export default function MainShellLayout() {
 
 const styles = StyleSheet.create({
   icon: {
-    width: 56,
-    height: 30,
+    width: 26,
+    height: 26,
   },
   pill: {
-    width: 56,
-    height: 30,
-    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
   },
   label: {
-    fontSize: 12,
+    fontSize: 11,
     lineHeight: 16,
-    fontWeight: "600",
-    marginTop: 4,
+    fontWeight: "500",
+    marginTop: 2,
   },
 });
