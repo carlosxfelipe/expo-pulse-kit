@@ -21,7 +21,9 @@ import {
 import { testIds, testProps, viewTestProps } from "@/constants/test-ids";
 import {
   THEME_MODE_LABELS,
+  THEME_NAME_LABELS,
   type ThemeMode,
+  type ThemeName,
   useAppTheme,
   useThemeMode,
 } from "@/theme";
@@ -30,6 +32,11 @@ const THEME_MODES: readonly { mode: ThemeMode; testID: string }[] = [
   { mode: "light", testID: testIds.profile.themeLightButton },
   { mode: "dark", testID: testIds.profile.themeDarkButton },
   { mode: "system", testID: testIds.profile.themeSystemButton },
+];
+
+const THEME_NAMES: readonly { name: ThemeName; testID: string }[] = [
+  { name: "blood", testID: testIds.profile.themeBloodButton },
+  { name: "blue", testID: testIds.profile.themeBlueButton },
 ];
 
 function ProfileStat({ label, value }: { label: string; value: string }) {
@@ -47,7 +54,7 @@ function ProfileStat({ label, value }: { label: string; value: string }) {
 
 export default function ProfileScreen() {
   const { colors, isDark } = useAppTheme();
-  const { themeMode, setThemeMode } = useThemeMode();
+  const { themeMode, setThemeMode, themeName, setThemeName } = useThemeMode();
   const { signOut } = useAuthSession();
   const insets = useSafeAreaInsets();
   const isIos = Platform.OS === "ios";
@@ -177,6 +184,53 @@ export default function ProfileScreen() {
                   <Pressable
                     key={mode}
                     onPress={() => setThemeMode(mode)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    {...testProps(testID, label)}
+                    style={({ pressed }) => [
+                      styles.themeOption,
+                      {
+                        backgroundColor: selected
+                          ? colors.primary
+                          : colors.surfaceContainerHigh,
+                      },
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <AppText
+                      variant="labelMedium"
+                      weight="semiBold"
+                      style={{
+                        color: selected ? colors.onPrimary : colors.onSurface,
+                      }}
+                    >
+                      {label}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <AppDivider inset={16} />
+
+          <View style={styles.appearanceBlock}>
+            <View style={styles.appearanceTop}>
+              <AppText variant="bodyLarge">Theme</AppText>
+              <AppText variant="bodyMedium" color="onSurfaceVariant">
+                {THEME_NAME_LABELS[themeName]}
+              </AppText>
+            </View>
+
+            <View style={styles.appearanceOptions}>
+              {THEME_NAMES.map(({ name, testID }) => {
+                const selected = themeName === name;
+                const label = THEME_NAME_LABELS[name];
+
+                return (
+                  <Pressable
+                    key={name}
+                    onPress={() => setThemeName(name)}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     {...testProps(testID, label)}

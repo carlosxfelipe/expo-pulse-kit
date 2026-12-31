@@ -56,6 +56,21 @@ export interface AppColorScheme {
   chamberBg: string;
   chamberGradient: string;
   chamberBorder: string;
+  chamberAccent: string;
+  auraOuterColor: string;
+  auraInnerColor: string;
+  cellBgColor: string;
+  cellDeepColor: string;
+  cellHighlightColor: string;
+  cellDimpleColor: string;
+  dropBgColor: string;
+  dropDeepColor: string;
+  dropBorderColor: string;
+  waveBackGradient: string;
+  waveFrontGradient: string;
+  waveFrontBorder: string;
+  hudPausedDot: string;
+  hudLiveText: string;
 }
 
 export interface AppTypography {

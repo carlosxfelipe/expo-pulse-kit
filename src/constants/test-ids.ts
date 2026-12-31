@@ -168,6 +168,8 @@ export const testIds = {
     themeLightButton: "btn_profile_theme_light",
     themeDarkButton: "btn_profile_theme_dark",
     themeSystemButton: "btn_profile_theme_system",
+    themeBloodButton: "btn_profile_theme_blood",
+    themeBlueButton: "btn_profile_theme_blue",
     signOutButton: "btn_profile_sign_out",
   },
 } as const;

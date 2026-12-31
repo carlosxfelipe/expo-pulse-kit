@@ -9,7 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { testProps, viewTestProps } from "@/constants/test-ids";
-import { BLOOD_SIM_COLORS, useAppTheme, withAlpha } from "@/theme";
+import { useAppTheme, withAlpha } from "@/theme";
 
 import { AppButton } from "@/components/controls";
 import { AppText } from "@/components/display";
@@ -55,6 +55,7 @@ function BloodCell({
   t: number;
   surge: SharedValue<number>;
 }) {
+  const { colors } = useAppTheme();
   const x = useSharedValue(cell.ampX * Math.cos(t * cell.speed + cell.phase));
   const y = useSharedValue(
     cell.ampY * Math.sin(t * cell.speed * 1.35 + cell.phase),
@@ -87,8 +88,8 @@ function BloodCell({
   }));
 
   const height = cell.size * 0.82;
-  const bgStart = withAlpha(BLOOD_SIM_COLORS.cellBgColor, cell.alpha);
-  const bgEnd = withAlpha(BLOOD_SIM_COLORS.cellDeepColor, cell.alpha);
+  const bgStart = withAlpha(colors.cellBgColor, cell.alpha);
+  const bgEnd = withAlpha(colors.cellDeepColor, cell.alpha);
 
   return (
     <Animated.View
@@ -101,10 +102,7 @@ function BloodCell({
           backgroundColor: bgStart,
           backgroundImage: `linear-gradient(135deg, ${bgStart}, ${bgEnd})`,
           borderWidth: 1.5,
-          borderColor: withAlpha(
-            BLOOD_SIM_COLORS.cellHighlightColor,
-            cell.alpha * 0.42,
-          ),
+          borderColor: withAlpha(colors.cellHighlightColor, cell.alpha * 0.42),
         },
         animatedStyle,
       ]}
@@ -114,10 +112,7 @@ function BloodCell({
           width: cell.size * 0.46,
           height: height * 0.46,
           borderRadius: cell.size * 0.25,
-          backgroundColor: withAlpha(
-            BLOOD_SIM_COLORS.cellDimpleColor,
-            cell.alpha * 0.75,
-          ),
+          backgroundColor: withAlpha(colors.cellDimpleColor, cell.alpha * 0.75),
         }}
       />
     </Animated.View>
@@ -131,6 +126,7 @@ function BloodDrop({
   tick: number;
   surge: SharedValue<number>;
 }) {
+  const { colors } = useAppTheme();
   const phase = tick % 12;
   const targetY =
     phase <= 3
@@ -199,9 +195,9 @@ function BloodDrop({
           style={[
             styles.drop,
             {
-              backgroundColor: BLOOD_SIM_COLORS.dropBgColor,
-              backgroundImage: `linear-gradient(135deg, ${BLOOD_SIM_COLORS.dropBgColor}, ${BLOOD_SIM_COLORS.dropDeepColor})`,
-              borderColor: withAlpha(BLOOD_SIM_COLORS.dropBorderColor, 0.38),
+              backgroundColor: colors.dropBgColor,
+              backgroundImage: `linear-gradient(135deg, ${colors.dropBgColor}, ${colors.dropDeepColor})`,
+              borderColor: withAlpha(colors.dropBorderColor, 0.38),
             },
             dropStyle,
           ]}
@@ -214,7 +210,7 @@ function BloodDrop({
         <Animated.View
           style={[
             styles.ripple,
-            { borderColor: BLOOD_SIM_COLORS.cellHighlightColor },
+            { borderColor: colors.cellHighlightColor },
             rippleStyle,
           ]}
         />
@@ -224,6 +220,7 @@ function BloodDrop({
 }
 
 function BloodWaves({ t, surge }: { t: number; surge: SharedValue<number> }) {
+  const { colors } = useAppTheme();
   const bx = useSharedValue(18 * Math.sin(t * 0.85));
   const by = useSharedValue(4 * Math.cos(t * 1.1));
   const br = useSharedValue(2.2 * Math.sin(t * 0.7));
@@ -256,8 +253,8 @@ function BloodWaves({ t, surge }: { t: number; surge: SharedValue<number> }) {
     ],
   }));
 
-  const backBgStart = withAlpha(BLOOD_SIM_COLORS.cellDeepColor, 0.88);
-  const backBgEnd = withAlpha(BLOOD_SIM_COLORS.waveBackGradient, 0.92);
+  const backBgStart = withAlpha(colors.cellDeepColor, 0.88);
+  const backBgEnd = withAlpha(colors.waveBackGradient, 0.92);
 
   return (
     <View style={styles.wavesStage} pointerEvents="none">
@@ -275,9 +272,9 @@ function BloodWaves({ t, surge }: { t: number; surge: SharedValue<number> }) {
         style={[
           styles.waveFront,
           {
-            backgroundColor: BLOOD_SIM_COLORS.blood,
-            backgroundImage: `linear-gradient(90deg, ${BLOOD_SIM_COLORS.blood}, ${BLOOD_SIM_COLORS.waveFrontGradient})`,
-            borderColor: withAlpha(BLOOD_SIM_COLORS.waveFrontBorder, 0.32),
+            backgroundColor: colors.primary,
+            backgroundImage: `linear-gradient(90deg, ${colors.primary}, ${colors.waveFrontGradient})`,
+            borderColor: withAlpha(colors.waveFrontBorder, 0.32),
           },
           frontStyle,
         ]}
@@ -297,6 +294,7 @@ function BloodHud({
   bpm: number;
   coreScale: SharedValue<number>;
 }) {
+  const { colors } = useAppTheme();
   const dotStyle = useAnimatedStyle(() => ({
     transform: [{ scale: playing ? coreScale.value : 1 }],
   }));
@@ -310,8 +308,8 @@ function BloodHud({
               styles.dot,
               {
                 backgroundColor: playing
-                  ? BLOOD_SIM_COLORS.chamberAccent
-                  : BLOOD_SIM_COLORS.hudPausedDot,
+                  ? colors.chamberAccent
+                  : colors.hudPausedDot,
               },
               dotStyle,
             ]}
@@ -327,7 +325,7 @@ function BloodHud({
               styles.statusText,
               {
                 color: playing
-                  ? BLOOD_SIM_COLORS.hudLiveText
+                  ? colors.hudLiveText
                   : "rgba(255, 255, 255, 0.72)",
               },
             ]}
@@ -460,7 +458,7 @@ export function BloodAnimation({
             backgroundColor: colors.chamberBg,
             backgroundImage: `linear-gradient(165deg, ${colors.chamberBg}, ${colors.chamberGradient})`,
             borderColor: colors.chamberBorder,
-            boxShadow: `0px 8px 18px ${withAlpha(BLOOD_SIM_COLORS.blood, 0.28)}`,
+            boxShadow: `0px 8px 18px ${withAlpha(colors.primary, 0.28)}`,
             transform: [{ scale: pressed ? 0.985 : 1 }],
           },
         ]}
@@ -469,14 +467,14 @@ export function BloodAnimation({
           <Animated.View
             style={[
               styles.auraOuter,
-              { backgroundColor: BLOOD_SIM_COLORS.auraOuterColor },
+              { backgroundColor: colors.auraOuterColor },
               auraOuterStyle,
             ]}
           />
           <Animated.View
             style={[
               styles.auraInner,
-              { backgroundColor: BLOOD_SIM_COLORS.auraInnerColor },
+              { backgroundColor: colors.auraInnerColor },
               auraInnerStyle,
             ]}
           />

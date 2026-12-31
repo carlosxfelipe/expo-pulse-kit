@@ -113,15 +113,18 @@ export const REQUIRE_AUTH = false;
 - `REQUIRE_AUTH = false` (default) — skips the login screen and opens directly on the main tabs (`Home`, `Explore`, `Profile`).
 - `REQUIRE_AUTH = true` — starts on `/login` (`src/app/login.tsx`) and redirects to the main tabs after signing in.
 
-## Themes (Light / Dark)
+## Themes (Blood / Blue, Light / Dark)
 
-The template supports **Light**, **Dark**, and **System** appearance modes (`ThemeMode`) using the color palette defined in `src/theme/blood-theme.ts` and semantic status tones (`Tone`) in `src/theme/tone.ts`.
+The template supports two color themes, **Blood** and **Blue**, and three appearance modes: **Light**, **Dark**, and **System** (`ThemeMode`). Each color theme provides light and dark palettes. The default color theme is **Blood**; the default appearance mode is **System**. Semantic status tones (`Tone`) are defined in `src/theme/tone.ts`.
 
 **Where to customize:**
 
-- **Colors:** edit the palette constants (`BLOOD`, `INK_*`, `PAPER_*`, `ERROR_*`, `SUCCESS_*`, `WARNING_*`, `CHAMBER_*`, etc.) or `lightColors` / `darkColors` in `src/theme/blood-theme.ts`, and semantic tone mappings in `src/theme/tone.ts`.
+- **Blood colors:** edit the palette constants or `lightColors` / `darkColors` in `src/theme/blood-theme.ts`.
+- **Blue colors:** edit the palette constants or `lightColors` / `darkColors` in `src/theme/blue-theme.ts`.
+- **Available themes and default:** update `ThemeName`, `THEMES`, `THEME_NAME_LABELS`, and `DEFAULT_THEME_NAME` in `src/theme/active-theme.ts`.
 - **Default appearance mode in code:** update `useState<ThemeMode>("system")` in `src/theme/theme-mode.tsx` (`"light"`, `"dark"`, or `"system"`).
-- **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) on the **Profile** screen, or call `setThemeMode` from `useThemeMode()`.
+- **At runtime (UI):** use the **Appearance** selector (`Light`, `Dark`, `System`) and the **Theme** selector (`Blood`, `Blue`) on the **Profile** screen, or call `setThemeMode` / `setThemeName` from `useThemeMode()`.
+- **Semantic tones:** update tone mappings in `src/theme/tone.ts`.
 
 ## Components & Screens
 
@@ -177,5 +180,3 @@ Add the following scripts to the `package.json` of your new project:
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
-
-Copyright (c) 2026 **Carlos Felipe Araújo**.

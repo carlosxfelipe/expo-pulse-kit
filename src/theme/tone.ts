@@ -1,4 +1,5 @@
-import { BloodDarkTheme, BloodLightTheme, mixHex } from "./blood-theme";
+import { ActiveTheme } from "./active-theme";
+import { mixHex } from "./color-utils";
 import type { AppColorScheme } from "./theme-types";
 
 /** Semantic status tone. `success` went well, `warning` needs attention soon, `danger` is an error, and `neutral` is informational. */
@@ -29,6 +30,6 @@ export function toneFromColors(kind: Tone, colors: AppColorScheme): ToneColors {
 
 /** Returns the semantic status colors for the given dark mode flag: `tone("success", dark)`. */
 export function tone(kind: Tone, dark: boolean): ToneColors {
-  const colors = dark ? BloodDarkTheme.colors : BloodLightTheme.colors;
+  const colors = dark ? ActiveTheme.dark.colors : ActiveTheme.light.colors;
   return toneFromColors(kind, colors);
 }

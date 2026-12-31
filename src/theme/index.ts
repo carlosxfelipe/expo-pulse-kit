@@ -3,7 +3,6 @@ export {
   AURA_OUTER_COLOR,
   BLOOD,
   BLOOD_BRIGHT,
-  BLOOD_SIM_COLORS,
   BUTTON_DISABLED_BG_DARK,
   BUTTON_DISABLED_BG_LIGHT,
   BUTTON_TONAL_BG_DARK,
@@ -54,12 +53,18 @@ export {
   WAVE_FRONT_GRADIENT,
   errorFor,
   inkFor,
-  mixHex,
   paperFor,
   surfaceHighFor,
   surfaceLowFor,
-  withAlpha,
 } from "./blood-theme";
+export {
+  DEFAULT_THEME_NAME,
+  THEMES,
+  THEME_NAME_LABELS,
+  type ThemeName,
+} from "./active-theme";
+export { BlueDarkTheme, BlueLightTheme, BlueTheme } from "./blue-theme";
+export { mixHex, withAlpha } from "./color-utils";
 export { type Tone, type ToneColors, tone, toneFromColors } from "./tone";
 export {
   AppThemeProvider,

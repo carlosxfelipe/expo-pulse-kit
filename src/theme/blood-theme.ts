@@ -1,3 +1,4 @@
+import { mixHex, withAlpha } from "./color-utils";
 import {
   type AppColorScheme,
   type AppThemeData,
@@ -91,6 +92,24 @@ export function errorFor(dark: boolean): string {
   return dark ? ERROR_DARK : ERROR_LIGHT;
 }
 
+const animationColors = {
+  chamberAccent: CHAMBER_ACCENT,
+  auraOuterColor: AURA_OUTER_COLOR,
+  auraInnerColor: AURA_INNER_COLOR,
+  cellBgColor: CELL_BG_COLOR,
+  cellDeepColor: CELL_DEEP_COLOR,
+  cellHighlightColor: CELL_HIGHLIGHT_COLOR,
+  cellDimpleColor: CELL_DIMPLE_COLOR,
+  dropBgColor: DROP_BG_COLOR,
+  dropDeepColor: DROP_DEEP_COLOR,
+  dropBorderColor: DROP_BORDER_COLOR,
+  waveBackGradient: WAVE_BACK_GRADIENT,
+  waveFrontGradient: WAVE_FRONT_GRADIENT,
+  waveFrontBorder: WAVE_FRONT_BORDER,
+  hudPausedDot: HUD_PAUSED_DOT,
+  hudLiveText: HUD_LIVE_TEXT,
+};
+
 const lightColors: AppColorScheme = {
   // Primary & accent
   primary: BLOOD,
@@ -146,6 +165,7 @@ const lightColors: AppColorScheme = {
   chamberBg: CHAMBER_BG_LIGHT,
   chamberGradient: CHAMBER_GRADIENT_LIGHT,
   chamberBorder: withAlpha(CHAMBER_ACCENT, 0.3),
+  ...animationColors,
 };
 
 const darkColors: AppColorScheme = {
@@ -203,6 +223,7 @@ const darkColors: AppColorScheme = {
   chamberBg: CHAMBER_BG_DARK,
   chamberGradient: CHAMBER_GRADIENT_DARK,
   chamberBorder: withAlpha(CHAMBER_ACCENT, 0.22),
+  ...animationColors,
 };
 
 export const BloodLightTheme: AppThemeData = createThemeData({
@@ -221,59 +242,3 @@ export const BloodTheme: AppThemePair = {
   light: BloodLightTheme,
   dark: BloodDarkTheme,
 };
-
-export const BLOOD_SIM_COLORS = {
-  blood: BLOOD,
-  bloodBright: BLOOD_BRIGHT,
-  chamberBgLight: CHAMBER_BG_LIGHT,
-  chamberBgDark: CHAMBER_BG_DARK,
-  chamberGradientLight: CHAMBER_GRADIENT_LIGHT,
-  chamberGradientDark: CHAMBER_GRADIENT_DARK,
-  chamberAccent: CHAMBER_ACCENT,
-  auraOuterColor: AURA_OUTER_COLOR,
-  auraInnerColor: AURA_INNER_COLOR,
-  cellBgColor: CELL_BG_COLOR,
-  cellDeepColor: CELL_DEEP_COLOR,
-  cellHighlightColor: CELL_HIGHLIGHT_COLOR,
-  cellDimpleColor: CELL_DIMPLE_COLOR,
-  dropBgColor: DROP_BG_COLOR,
-  dropDeepColor: DROP_DEEP_COLOR,
-  dropBorderColor: DROP_BORDER_COLOR,
-  waveBackGradient: WAVE_BACK_GRADIENT,
-  waveFrontGradient: WAVE_FRONT_GRADIENT,
-  waveFrontBorder: WAVE_FRONT_BORDER,
-  hudPausedDot: HUD_PAUSED_DOT,
-  hudLiveText: HUD_LIVE_TEXT,
-} as const;
-
-function parseHexChannels(hex: string): readonly [number, number, number] {
-  const normalized = hex.replace("#", "");
-  return [
-    Number.parseInt(normalized.slice(0, 2), 16),
-    Number.parseInt(normalized.slice(2, 4), 16),
-    Number.parseInt(normalized.slice(4, 6), 16),
-  ];
-}
-
-/** Mixes two `#RRGGBB` colors linearly using the same per-channel rounding as `blood-native`. */
-export function mixHex(
-  baseHex: string,
-  tintHex: string,
-  amount: number,
-): string {
-  const [r1, g1, b1] = parseHexChannels(baseHex);
-  const [r2, g2, b2] = parseHexChannels(tintHex);
-  const k = Math.min(Math.max(amount, 0), 1);
-  const mixChannel = (x: number, y: number) =>
-    Math.floor(x + (y - x) * k + 0.5)
-      .toString(16)
-      .padStart(2, "0")
-      .toUpperCase();
-  return `#${mixChannel(r1, r2)}${mixChannel(g1, g2)}${mixChannel(b1, b2)}`;
-}
-
-export function withAlpha(hex: string, alpha: number): string {
-  const [r, g, b] = parseHexChannels(hex);
-  const clamped = Math.min(Math.max(alpha, 0), 1);
-  return `rgba(${r}, ${g}, ${b}, ${clamped})`;
-}
