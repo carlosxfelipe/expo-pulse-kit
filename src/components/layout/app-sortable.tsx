@@ -14,7 +14,7 @@ import { AppIcon, AppText } from "@/components/display";
 import { testProps, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme, withAlpha } from "@/theme";
 
-const ROW_HEIGHT = 56;
+const ROW_HEIGHT = 58;
 
 export interface AppSortableRow {
   id: string;
@@ -25,6 +25,7 @@ export interface AppSortableRow {
 export interface AppSortableProps {
   rows: readonly AppSortableRow[];
   onReorder: (nextRows: AppSortableRow[]) => void;
+  bordered?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -48,10 +49,11 @@ function reorderRows(
 export function AppSortable({
   rows,
   onReorder,
+  bordered = false,
   style,
   testID,
 }: AppSortableProps) {
-  const { colors, radius } = useAppTheme();
+  const { colors } = useAppTheme();
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const [dragState, setDragState] = useState<{
     index: number;
@@ -68,9 +70,9 @@ export function AppSortable({
   } | null>(null);
 
   const ink = colors.onSurface;
-  const line = withAlpha(ink, 0.1);
-  const border = withAlpha(ink, 0.08);
-  const pickedBg = withAlpha(colors.primary, 0.08);
+  const mutedGrip = withAlpha(ink, 0.45);
+  const border = withAlpha(ink, 0.1);
+  const pickedBg = withAlpha(colors.accent, 0.08);
 
   const handleGripPress = (index: number) => {
     if (pickedIndex === null) {
@@ -148,15 +150,7 @@ export function AppSortable({
       accessibilityRole="list"
       accessibilityLiveRegion={Platform.OS === "android" ? "polite" : undefined}
       {...viewTestProps(testID)}
-      style={[
-        styles.container,
-        {
-          borderRadius: radius.xl,
-          backgroundColor: colors.surfaceContainerLow,
-          borderColor: border,
-        },
-        style,
-      ]}
+      style={[styles.container, style]}
     >
       {rows.map((row, index) => {
         const isDragged = dragState?.index === index;
@@ -168,19 +162,34 @@ export function AppSortable({
               ? "pointer"
               : "default"
             : undefined;
+        const borderWidth = isPicked || isDragged ? 1.5 : bordered ? 1 : 0;
+        const borderColor =
+          isPicked || isDragged
+            ? colors.accent
+            : bordered
+              ? border
+              : "transparent";
 
         return (
           <View
             key={row.id}
             style={[
               styles.rowWrap,
-              index > 0 && { borderTopWidth: 1, borderTopColor: line },
+              {
+                backgroundColor: colors.surfaceContainerLow,
+                borderWidth,
+                borderColor,
+              },
               isPicked && { backgroundColor: pickedBg },
               isDragged && {
                 backgroundColor: colors.surfaceContainerHigh,
                 transform: [{ translateY: dragState.offsetY }],
                 zIndex: 10,
-                elevation: 4,
+                shadowColor: colors.shadow,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.18,
+                shadowRadius: 24,
+                elevation: 6,
               },
             ]}
           >
@@ -215,13 +224,13 @@ export function AppSortable({
               >
                 <AppIcon
                   name="grip-vertical"
-                  size={18}
-                  color={isPicked || isDragged ? colors.primary : colors.onSurfaceVariant}
+                  size={20}
+                  color={isPicked || isDragged ? colors.accent : mutedGrip}
                 />
               </View>
 
               <View style={styles.textWrap}>
-                <AppText variant="bodyMedium" weight="semiBold">
+                <AppText variant="bodyLarge" weight="semiBold" style={styles.titleText}>
                   {row.title}
                 </AppText>
                 {row.subtitle ? (
@@ -235,7 +244,7 @@ export function AppSortable({
                 <AppIconButton
                   name="arrow-up-down"
                   size={18}
-                  color={colors.primary}
+                  color={colors.accent}
                   accessibilityLabel={`Place at position ${index + 1}`}
                   onPress={() => handleRowPress(index)}
                   style={styles.placeBtn}
@@ -251,31 +260,36 @@ export function AppSortable({
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
-    overflow: "hidden",
+    gap: 8,
   },
   rowWrap: {
     minHeight: ROW_HEIGHT,
+    borderRadius: 14,
     justifyContent: "center",
   },
   rowBody: {
     flexDirection: "row",
     alignItems: "center",
     minHeight: ROW_HEIGHT,
-    paddingRight: 16,
+    paddingVertical: 4,
+    paddingRight: 12,
     paddingLeft: 4,
-    gap: 8,
+    gap: 4,
   },
   grip: {
-    width: 40,
-    height: 44,
+    width: 48,
+    height: 48,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
   textWrap: {
     flex: 1,
-    paddingVertical: 10,
     gap: 2,
+  },
+  titleText: {
+    fontSize: 17,
+    lineHeight: 23,
   },
   placeBtn: {
     width: 36,

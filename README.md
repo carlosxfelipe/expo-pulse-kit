@@ -14,11 +14,11 @@ This project is a starter kit template configured for cross-platform development
    npx create-expo-app@latest my-app
    ```
 
-2. **Install the icon library:**
-   Since the icon component in this template uses the modular `@react-native-vector-icons` library, install the dependency in your new project:
+2. **Install icon and SVG dependencies:**
+   Since the icon and rating components in this template use `@react-native-vector-icons/lucide` and `react-native-svg`, install both dependencies in your new project:
 
    ```bash
-   npx expo install @react-native-vector-icons/lucide
+   npx expo install @react-native-vector-icons/lucide react-native-svg
    ```
 
 3. **Set up the folder structure:**

@@ -1,15 +1,16 @@
 import {
   Platform,
   Pressable,
+  ScrollView,
   type StyleProp,
   StyleSheet,
   View,
   type ViewStyle,
 } from "react-native";
 
-import { AppButton, AppIconButton } from "@/components/controls";
-import { AppText } from "@/components/display";
-import { viewTestProps } from "@/constants/test-ids";
+import { AppButton } from "@/components/controls";
+import { AppIcon, AppText } from "@/components/display";
+import { testProps, viewTestProps } from "@/constants/test-ids";
 import { useAppTheme, withAlpha } from "@/theme";
 
 export interface AppDialogProps {
@@ -50,7 +51,12 @@ export function AppDialogCard({
   style,
   testID,
 }: AppDialogCardProps) {
-  const { colors, radius } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
+  const ink = colors.onSurface;
+  const muted = withAlpha(ink, 0.6);
+  const borderColor = withAlpha(ink, Platform.OS === "web" ? 0.14 : 0.1);
+  const webCloseCursor: ViewStyle["cursor"] =
+    Platform.OS === "web" ? "pointer" : undefined;
 
   return (
     <Pressable
@@ -61,35 +67,85 @@ export function AppDialogCard({
         styles.card,
         {
           maxWidth,
-          borderRadius: radius.xl,
           backgroundColor: colors.surfaceContainerLow,
-          borderColor: withAlpha(colors.onSurface, 0.08),
+          borderColor,
+          shadowOpacity: isDark ? 0.45 : 0.16,
         },
         Platform.OS === "ios" && { shadowColor: colors.shadow },
         style,
       ]}
     >
-      <View style={styles.header}>
-        <AppText variant="titleLarge" weight="semiBold" style={styles.title}>
-          {title}
-        </AppText>
-        {showClose && onDismiss ? (
-          <AppIconButton
-            name="x"
-            size={20}
-            accessibilityLabel={closeLabel}
-            onPress={onDismiss}
-            style={styles.closeBtn}
-            testID={testID ? `${testID}_close` : undefined}
-          />
-        ) : null}
-      </View>
-
-      {body ? (
-        <AppText variant="bodyMedium" color="muted">
-          {body}
-        </AppText>
-      ) : null}
+      {showClose ? (
+        <>
+          <View style={styles.header}>
+            <AppText
+              variant="titleLarge"
+              weight="semiBold"
+              color={ink}
+              accessibilityRole="header"
+              style={[styles.title, styles.titleFlex]}
+            >
+              {title}
+            </AppText>
+            {onDismiss ? (
+              <Pressable
+                onPress={onDismiss}
+                accessibilityRole="button"
+                {...testProps(
+                  testID ? `${testID}_close` : undefined,
+                  closeLabel,
+                )}
+                style={({ pressed }) => [
+                  styles.closeHit,
+                  webCloseCursor ? { cursor: webCloseCursor } : undefined,
+                  pressed && styles.closePressed,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.closePill,
+                    { backgroundColor: colors.surfaceContainerHigh },
+                  ]}
+                >
+                  <AppIcon name="x" size={18} color={ink} />
+                </View>
+              </Pressable>
+            ) : null}
+          </View>
+          {body ? (
+            <ScrollView
+              bounces={false}
+              style={styles.wordsScroll}
+              contentContainerStyle={styles.wordsContent}
+            >
+              <AppText variant="bodyMedium" color={muted} style={styles.body}>
+                {body}
+              </AppText>
+            </ScrollView>
+          ) : null}
+        </>
+      ) : (
+        <ScrollView
+          bounces={false}
+          style={styles.wordsScroll}
+          contentContainerStyle={styles.wordsContent}
+        >
+          <AppText
+            variant="titleLarge"
+            weight="semiBold"
+            color={ink}
+            accessibilityRole="header"
+            style={styles.title}
+          >
+            {title}
+          </AppText>
+          {body ? (
+            <AppText variant="bodyMedium" color={muted} style={styles.body}>
+              {body}
+            </AppText>
+          ) : null}
+        </ScrollView>
+      )}
 
       <View
         style={[
@@ -100,8 +156,8 @@ export function AppDialogCard({
         {secondaryLabel && onSecondary ? (
           <AppButton
             label={secondaryLabel}
-            variant="outlined"
-            height={40}
+            variant="tonal"
+            height={44}
             flex={horizontalButtons ? 1 : undefined}
             onPress={onSecondary}
             testID={testID ? `${testID}_secondary` : undefined}
@@ -110,7 +166,7 @@ export function AppDialogCard({
         <AppButton
           label={primaryLabel}
           variant="filled"
-          height={40}
+          height={44}
           flex={horizontalButtons ? 1 : undefined}
           onPress={onPrimary}
           testID={testID ? `${testID}_primary` : undefined}
@@ -123,34 +179,63 @@ export function AppDialogCard({
 const styles = StyleSheet.create({
   card: {
     width: "100%",
-    padding: 20,
-    gap: 12,
+    flexShrink: 1,
+    padding: 24,
+    gap: 20,
+    borderRadius: 28,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
-    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    shadowRadius: 32,
     elevation: 10,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
+    gap: 12,
   },
   title: {
+    fontSize: 20,
+    lineHeight: 26,
+  },
+  titleFlex: {
     flex: 1,
   },
-  closeBtn: {
-    width: 36,
-    height: 36,
+  closeHit: {
+    justifyContent: "center",
+    alignItems: "center",
+    minWidth: 48,
+    minHeight: 48,
+    marginVertical: -6,
     marginRight: -6,
   },
+  closePressed: {
+    opacity: 0.7,
+  },
+  closePill: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  wordsScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  wordsContent: {
+    gap: 8,
+  },
+  body: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
   actionsBase: {
-    marginTop: 8,
     gap: 10,
   },
   actionsRow: {
     flexDirection: "row",
+    justifyContent: "flex-end",
+    flexWrap: "wrap",
   },
   actionsCol: {
     flexDirection: "column-reverse",

@@ -94,11 +94,11 @@ const QUALITY_OPTIONS = ["Low", "Medium", "High"] as const;
 const SELECT_REGION_OPTIONS = ["US East", "EU West", "SA East"] as const;
 
 const POKEMON_LIST = [
-  "#001 Bulbasaur",
-  "#004 Charmander",
-  "#007 Squirtle",
-  "#025 Pikachu",
-  "#133 Eevee",
+  { dex: "#001", name: "Bulbasaur" },
+  { dex: "#004", name: "Charmander" },
+  { dex: "#007", name: "Squirtle" },
+  { dex: "#025", name: "Pikachu" },
+  { dex: "#133", name: "Eevee" },
 ] as const;
 
 const CITIES = [
@@ -117,9 +117,9 @@ const STEP_TITLES = ["Address", "Payment", "Review"] as const;
 const TAB_TITLES = ["Overview", "Queue", "Logs", "Locked"] as const;
 
 const INITIAL_SORTABLE_ROWS: AppSortableRow[] = [
-  { id: "a", title: "Checkpoint A", subtitle: "Start of loop" },
-  { id: "b", title: "Checkpoint B", subtitle: "Midpoint" },
-  { id: "c", title: "Checkpoint C", subtitle: "Finish" },
+  { id: "a", title: "Checkpoint A" },
+  { id: "b", title: "Checkpoint B" },
+  { id: "c", title: "Checkpoint C" },
 ];
 
 const MENU_ITEMS: readonly AppMenuItem[] = [
@@ -502,7 +502,7 @@ function ExploreSelectSection({
         onPress={onOpenQuality}
         testID={testIds.explore.selectQuality}
       />
-      <View style={styles.itemGap14} />
+      <View style={styles.itemGap12} />
       <AppSelect
         label="Fallback region"
         value={
@@ -513,7 +513,7 @@ function ExploreSelectSection({
         onPress={onOpenRegion}
         testID={testIds.explore.selectRegion}
       />
-      <View style={styles.itemGap14} />
+      <View style={styles.itemGap12} />
       <AppSelect
         label="Preset tier"
         value="Standard"
@@ -533,9 +533,14 @@ function ExploreSearchSection({
   onQueryChange: (text: string) => void;
 }) {
   const normalized = query.trim().toLowerCase();
-  const filtered = POKEMON_LIST.filter((entry) =>
-    entry.toLowerCase().includes(normalized),
-  );
+  const hasQuery = normalized.length > 0;
+  const filtered = hasQuery
+    ? POKEMON_LIST.filter(
+        (entry) =>
+          entry.name.toLowerCase().includes(normalized) ||
+          entry.dex.toLowerCase().includes(normalized),
+      )
+    : [];
 
   return (
     <>
@@ -546,26 +551,28 @@ function ExploreSearchSection({
         onChangeText={onQueryChange}
         testID={testIds.explore.searchInput}
       />
-      <View style={styles.itemGap12} />
-      <AppCard bordered padding={0} gap={0}>
-        {filtered.length === 0 ? (
-          <View style={styles.searchRow}>
-            <AppText variant="bodyMedium" color="muted">
-              No Pokémon found
-            </AppText>
-          </View>
-        ) : (
-          filtered.map((entry, idx) => (
-            <View key={entry}>
-              {idx > 0 ? <AppDivider /> : null}
+      {hasQuery ? (
+        <>
+          <View style={styles.itemGap10} />
+          <AppCard padding={0} gap={0}>
+            {filtered.length === 0 ? (
               <View style={styles.searchRow}>
-                <AppText variant="bodyMedium">{entry}</AppText>
+                <AppText variant="bodyMedium" color="muted">
+                  No Pokémon found
+                </AppText>
               </View>
-            </View>
-          ))
-        )}
-      </AppCard>
-      <View style={styles.itemGap14} />
+            ) : (
+              filtered.map((entry, idx) => (
+                <View key={entry.dex}>
+                  {idx > 0 ? <AppDivider inset={16} /> : null}
+                  <AppItemText title={entry.name} value={entry.dex} />
+                </View>
+              ))
+            )}
+          </AppCard>
+        </>
+      ) : null}
+      <View style={styles.itemGap10} />
       <AppSearch
         label="Search disabled"
         value=""
@@ -655,7 +662,7 @@ function ExploreCodeSection({
   return (
     <>
       <SectionTitle title="Code (OTP)" />
-      <AppCard gap={0}>
+      <AppCard gap={14}>
         <AppCode
           label="Verification code"
           value={code}
@@ -663,9 +670,7 @@ function ExploreCodeSection({
           length={4}
           testID={testIds.explore.codeOtp}
         />
-        <View style={styles.itemGap12} />
         <AppDivider />
-        <View style={styles.itemGap12} />
         <AppCode
           label="Security PIN"
           value={pin}
@@ -674,9 +679,7 @@ function ExploreCodeSection({
           error="Code expired"
           testID={testIds.explore.codeOtpError}
         />
-        <View style={styles.itemGap12} />
         <AppDivider />
-        <View style={styles.itemGap12} />
         <AppCode
           label="Locked code"
           value="9042"
@@ -713,10 +716,12 @@ function ExploreEditableSection({
   return (
     <>
       <SectionTitle title="Editable" />
-      <AppCard gap={12}>
-        <AppText variant="bodySmall" color="muted">
-          Tap a title to edit inline; clear it to test validation & undo.
-        </AppText>
+      <AppCard paddingVertical={8} paddingHorizontal={8} gap={6}>
+        <View style={styles.editableHint}>
+          <AppCardText>
+            Tap a title to edit inline; clear it to test validation & undo.
+          </AppCardText>
+        </View>
         <AppEditable
           label="Route name"
           value={titleEdit}
@@ -759,16 +764,14 @@ function ExploreRatingSection({
   return (
     <>
       <SectionTitle title="Rating" />
-      <AppCard gap={0}>
+      <AppCard gap={12}>
         <AppRating
           label="Route rating"
           value={rating}
           onChange={onRatingChange}
           testID={testIds.explore.ratingScore}
         />
-        <View style={styles.itemGap12} />
         <AppDivider />
-        <View style={styles.itemGap12} />
         <AppRating
           label="Required rating"
           value={requiredRating}
@@ -776,9 +779,7 @@ function ExploreRatingSection({
           onChange={onRequiredRatingChange}
           testID={testIds.explore.ratingError}
         />
-        <View style={styles.itemGap12} />
         <AppDivider />
-        <View style={styles.itemGap12} />
         <AppRating
           label="Locked rating"
           value={4}
@@ -801,7 +802,7 @@ function ExploreSliderSection({
   return (
     <>
       <SectionTitle title="Slider" />
-      <AppCard gap={0}>
+      <AppCard gap={12}>
         <AppSlider
           label="Map zoom"
           shown={`${zoom}%`}
@@ -812,9 +813,7 @@ function ExploreSliderSection({
           onChange={onZoomChange}
           testID={testIds.explore.sliderZoom}
         />
-        <View style={styles.itemGap12} />
         <AppDivider />
-        <View style={styles.itemGap12} />
         <AppSlider
           label="Locked zoom"
           shown="60%"
@@ -943,15 +942,16 @@ function ExploreStepsSection({
             variant="outlined"
             height={40}
             flex={1}
-            isDisabled={currentStep <= 1}
+            isDisabled={currentStep <= 0}
             onPress={onBack}
             testID={testIds.explore.stepsBackButton}
           />
           <AppButton
-            label={currentStep >= STEP_TITLES.length ? "Reset" : "Next"}
+            label="Next"
             variant="filled"
             height={40}
             flex={1}
+            isDisabled={currentStep >= STEP_TITLES.length - 1}
             onPress={onNext}
             testID={testIds.explore.stepsNextButton}
           />
@@ -1276,37 +1276,38 @@ function ExploreAccordionSection({
       <SectionTitle title="Accordion" />
       <AppCard paddingVertical={4} paddingHorizontal={16} gap={0}>
         <AppAccordion
-          title="Offline behavior"
+          title="How does offline sync work?"
           open={openIndex === 0}
           onToggle={() => onToggle(0)}
           testID={`${testIds.explore.accordionList}_0`}
         >
-          <AppText variant="bodySmall" color="muted">
-            Actions queued offline persist automatically until connectivity
-            returns.
-          </AppText>
+          <AppCardText>
+            Edits are queued locally and flushed as soon as a connection returns.
+          </AppCardText>
         </AppAccordion>
         <AppDivider />
         <AppAccordion
-          title="Theme adaptation"
+          title="Which platforms are supported?"
           open={openIndex === 1}
           onToggle={() => onToggle(1)}
           testID={`${testIds.explore.accordionList}_1`}
         >
-          <AppText variant="bodySmall" color="muted">
-            Colors adapt across light and dark palettes via useAppTheme().
-          </AppText>
+          <AppCardText>
+            Components render natively on iOS, Android, and Web from a single
+            codebase.
+          </AppCardText>
         </AppAccordion>
         <AppDivider />
         <AppAccordion
-          title="Accessibility support"
+          title="How does theming adapt?"
           open={openIndex === 2}
           onToggle={() => onToggle(2)}
           testID={`${testIds.explore.accordionList}_2`}
         >
-          <AppText variant="bodySmall" color="muted">
-            Headers expose expanded state and minimum 48pt touch targets.
-          </AppText>
+          <AppCardText>
+            Light, Dark, and System modes update surfaces, borders, and semantic
+            tones live.
+          </AppCardText>
         </AppAccordion>
         <AppDivider />
         <AppAccordion
@@ -1632,7 +1633,7 @@ export default function ExploreScreen() {
   const [radioSyncIndex, setRadioSyncIndex] = useState(0);
   const [radioRegionIndex, setRadioRegionIndex] = useState<number | null>(null);
   const [stepperRetries, setStepperRetries] = useState(2);
-  const [qualityIndex, setQualityIndex] = useState<number | null>(1);
+  const [qualityIndex, setQualityIndex] = useState<number | null>(null);
   const [isQualitySheetOpen, setIsQualitySheetOpen] = useState(false);
   const [selectRegionIndex, setSelectRegionIndex] = useState<number | null>(
     null,
@@ -1672,7 +1673,7 @@ export default function ExploreScreen() {
   );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [accordionOpenIndex, setAccordionOpenIndex] = useState<number | null>(
-    0,
+    null,
   );
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
@@ -1858,9 +1859,11 @@ export default function ExploreScreen() {
         <View style={styles.sectionGap} />
         <ExploreStepsSection
           currentStep={flowStep}
-          onBack={() => setFlowStep((prev) => Math.max(1, prev - 1))}
+          onBack={() => setFlowStep((prev) => Math.max(0, prev - 1))}
           onNext={() =>
-            setFlowStep((prev) => (prev >= STEP_TITLES.length ? 1 : prev + 1))
+            setFlowStep((prev) =>
+              Math.min(STEP_TITLES.length - 1, prev + 1),
+            )
           }
         />
 
@@ -2078,11 +2081,18 @@ const styles = StyleSheet.create({
   sectionGap: {
     height: 24,
   },
+  itemGap10: {
+    height: 10,
+  },
   itemGap12: {
     height: 12,
   },
   itemGap14: {
     height: 14,
+  },
+  editableHint: {
+    paddingHorizontal: 12,
+    paddingTop: 4,
   },
   wrapRow: {
     flexDirection: "row",
