@@ -27,6 +27,11 @@ body { background: light-dark(#e9e4e4, #141011); font: 17px/1.3 -apple-system, s
   #epk-stage { grid-template-rows: 100%; }
   #phone { scale: var(--fit); }
 }
+@media (min-width: 1200px) and (min-height: 700px) {
+  #phone { width: min(1024px, calc(100vw - 80px), calc((100vh - 80px) * 4 / 3)); height: auto; aspect-ratio: 4 / 3; border-radius: 30px; scale: none; }
+  #phone::before { display: none; }
+  #phone::after { bottom: 8px; }
+}
 @media (max-width: 500px) {
   :root { --inset-top: 0; --inset-bottom: 0; }
   #phone { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }

@@ -15,7 +15,14 @@ const DESKTOP_PHONE_INSETS: EdgeInsets = {
   left: 0,
 };
 
-function useIsCompactViewport(): boolean {
+const DESKTOP_TABLET_INSETS: EdgeInsets = {
+  top: 24,
+  right: 0,
+  bottom: 20,
+  left: 0,
+};
+
+function useMediaQuery(query: string): boolean {
   const [compact, setCompact] = useState(false);
 
   useEffect(() => {
@@ -23,13 +30,13 @@ function useIsCompactViewport(): boolean {
       return;
     }
 
-    const mediaQuery = window.matchMedia("(max-width: 500px)");
+    const mediaQuery = window.matchMedia(query);
     const update = () => setCompact(mediaQuery.matches);
     update();
 
     mediaQuery.addEventListener("change", update);
     return () => mediaQuery.removeEventListener("change", update);
-  }, []);
+  }, [query]);
 
   return compact;
 }
@@ -55,9 +62,14 @@ export function WebPhoneFrame({ children }: { children: ReactNode }) {
 
 export function WebPhoneInsets({ children }: { children: ReactNode }) {
   const parentInsets = useSafeAreaInsets();
-  const isCompactViewport = useIsCompactViewport();
+  const isCompactViewport = useMediaQuery("(max-width: 500px)");
+  const isTabletViewport = useMediaQuery("(min-width: 1200px) and (min-height: 700px)");
 
-  const insets = isCompactViewport ? parentInsets : DESKTOP_PHONE_INSETS;
+  const insets = isCompactViewport
+    ? parentInsets
+    : isTabletViewport
+      ? DESKTOP_TABLET_INSETS
+      : DESKTOP_PHONE_INSETS;
   const cornerInsets = useMemo(
     () => ({ vertical: insets, horizontal: insets }),
     [insets],

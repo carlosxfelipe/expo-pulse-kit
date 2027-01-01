@@ -180,7 +180,7 @@ All screens, tabs (`IosNativeTabs` on iOS, `AndroidNativeTabs` on Android, and `
 
 Since targeting the web is not the primary focus of most React Native projects, this template prioritizes mobile (iOS and Android). Even so, a few targeted adjustments are included to keep the React Native Web experience smooth:
 
-- **Phone frame preview (`src/components/layout/web-phone-frame.web.tsx` & `src/app/+html.tsx`):** wraps desktop web previews in a `393×852` phone bezel with simulated safe-area insets (`WebPhoneFrame` / `WebPhoneInsets`), automatically expanding to the full viewport on compact screens (`<= 500px`).
+- **Device frame preview (`src/components/layout/web-phone-frame.web.tsx` & `src/app/+html.tsx`):** displays a landscape tablet frame on viewports at least `1200×700`, a `393×852` phone frame on smaller desktop viewports, and fills compact screens (`<= 500px`). `WebPhoneInsets` provides simulated safe-area insets for each frame.
 - **Autofill handling (`src/components/controls/web-autofill.ts` & `AppTextField`):** prevents browser autofill from overriding theme colors or overlapping floating labels.
 - **Hover & cursor states (`AppButton`):** adds subtle hover feedback and appropriate pointer/disabled cursors on desktop browsers.
 - **JS Tabs fallback (`src/app/(tabs)/_layout.tsx`):** renders the standard Expo Router `Tabs` layout on Web (and on mobile if you disable the native tab bars).
