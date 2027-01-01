@@ -1,13 +1,20 @@
-<h1 align="center">Expo Pulse Kit</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/logo-pulse-dark.svg#still">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/logo-pulse-light.svg#still">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-pulse-dark.svg">
+    <img src="assets/logo-pulse-light.svg" width="550" alt="Expo Pulse Kit">
+  </picture>
+</h1>
 
 <p align="center"><b>Cross-platform starter kit for iOS, Android, and Web, built with Expo and React Native.</b></p>
 
 <div align="center">
 
-[![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-4630EB?style=flat&labelColor=20232A)](https://docs.expo.dev/versions/v58.0.0/)
-[![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-20232A?style=flat&labelColor=20232A)](https://reactnative.dev/)
-[![Platforms](https://img.shields.io/badge/platforms-iOS%2C%20Android%20%26%20Web-4630EB?style=flat&labelColor=20232A)](#how-to-run-the-project)
-[![License](https://img.shields.io/badge/license-MIT-4630EB?style=flat&labelColor=20232A)](LICENSE)
+[![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-C4122F?style=flat&labelColor=16090C)](https://docs.expo.dev/versions/v58.0.0/)
+[![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-C4122F?style=flat&labelColor=16090C)](https://reactnative.dev/)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%2C%20Android%20%26%20Web-C4122F?style=flat&labelColor=16090C)](#how-to-run-the-project)
+[![License](https://img.shields.io/badge/license-MIT-C4122F?style=flat&labelColor=16090C)](LICENSE)
 
 </div>
 

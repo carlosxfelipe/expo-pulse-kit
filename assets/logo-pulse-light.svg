@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="-10 -10 1281 178" role="img" aria-label="Expo Pulse Kit">
+  <defs>
+    <linearGradient id="pulse" x1="0" y1="1" x2="0" y2="0">
+      <stop offset=".35" stop-color="#C4122F"/>
+      <stop offset="1" stop-color="#FF495B"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      svg:not(:target) #beat { animation: heartbeat 2.4s linear infinite }
+    }
+    @keyframes heartbeat {
+      0%, 12% { stroke-dashoffset: 50 }
+      60%, 100% { stroke-dashoffset: -400 }
+    }
+  </style>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 84H43L75 14 97 144 130 70 141 84H165" stroke="url(#pulse)" stroke-width="26"/>
+    <path id="beat" d="M13 84H43L75 14 97 144 130 70 141 84H165" stroke="white" stroke-opacity=".8" stroke-width="7" stroke-dasharray="32 480" stroke-dashoffset="50"/>
+  </g>
+  <g transform="translate(215 29) skewX(-9)" fill="#16090C" fill-rule="evenodd">
+    <path d="M0 0H69V22H26V39H65V60H26V78H69V100H0Z"/>
+    <path d="M74 0H104L120 30 137 0H166L136 49 167 100H137L120 69 103 100H73L105 49Z"/>
+    <path d="M174 0H214Q252 0 252 35T214 70H200V100H174ZM200 22V48H213Q226 48 226 35T213 22Z"/>
+    <path d="M303 -2Q347 -2 347 45V55Q347 102 303 102T259 55V45Q259 -2 303 -2ZM303 21Q286 21 286 44V56Q286 79 303 79T320 56V44Q320 21 303 21Z"/>
+    <g fill="#C4122F">
+      <path d="M383 0H423Q461 0 461 35T423 70H409V100H383ZM409 22V48H422Q435 48 435 35T422 22Z"/>
+      <path d="M470 0H496V61Q496 79 512 79T528 61V0H554V62Q554 102 512 102T470 62Z"/>
+      <path d="M568 0H594V77H633V100H568Z"/>
+      <path d="M640 89L651 69Q665 80 682 80Q695 80 695 72C695 58 642 68 642 30Q642 -2 682 -2Q704 -2 719 9L708 29Q695 20 681 20Q669 20 669 27C669 41 722 31 722 69Q722 102 681 102Q657 102 640 89Z"/>
+      <path d="M733 0H802V22H759V39H798V60H759V78H802V100H733Z"/>
+    </g>
+    <g transform="translate(-16 0)">
+      <path d="M855 0H881V39L911 0H942L905 46 943 100H911L888 65 881 73V100H855Z"/>
+      <path d="M949 0H975V100H949Z"/>
+      <path d="M984 0H1062V23H1036V100H1010V23H984Z"/>
+    </g>
+  </g>
+</svg>
